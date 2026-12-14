@@ -25,6 +25,7 @@ scripts/
   01_inventory.py        visu failu klasifikācija -> outputs/inventory*.csv
   02_static_bending.py   Instron + Metrum -> outputs/static_bending.csv   (papildu mape: E:\Sandwich)
   04_report_data.py      tabulas grafiskajai situācijas atskaitei -> outputs/report/
+  05_registry.py         paraugu reģistra sākumversija -> registry/paraugu_registrs.xlsx (nepārraksta bez --force)
   03_svd_mac.py          .svd modu formas -> MAC klasifikācija -> outputs/svd_mac.csv (papildu: E:\Polytec\Sandwich)
 matlab/              oriģinālais MATLAB skripts (atsaucei)
 ```
@@ -39,3 +40,10 @@ $env:PYTHONIOENCODING = "utf-8"
 .venv\Scripts\python scripts\02_static_bending.py E:\Sandwich
 .venv\Scripts\python scripts\03_svd_mac.py E:\Polytec\Sandwich
 ```
+
+## Paraugu reģistrs
+
+`registry/paraugu_registrs.xlsx` — viena rinda katram paraugam (sijas un paneļi), sēriju materiālu apraksts,
+visi atsevišķie izmēru mērījumi, nosaukumu aizstājvārdi un atvērtās pārbaudes. Pelēkās šūnas — no datiem,
+zilās — priekšlikumi pārbaudei, dzeltenās — jāaizpilda. Kad reģistrs aizpildīts, tas ir paraugu datu avots
+apstrādes skriptiem (kanoniskie ID: `sandwich.naming.canonical_id`).

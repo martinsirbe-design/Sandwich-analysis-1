@@ -33,6 +33,7 @@ class SpecimenId:
     core_mm: float | None = None
     rep: str | None = None
     polytec_suffix: str | None = None
+    extra: str | None = None   # papildu cipars pirms serdes: 2.3-B-3-10, 2.2-A-5-5
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -70,6 +71,7 @@ def parse(name: str) -> SpecimenId:
         s.family = "aspen_sandwich"
         s.board, s.plank = m["board"], m["plank"]
         s.location = (m["loc"] or "").upper() or None
+        s.extra = m["extra"]
         core = m["core"]
         # '2.2E-1' formātā (17./18.02) skaitlis pēc E ir atkārtojums, nevis serde
         if core and m["rep"] is None and re.match(r"^\d\.\d[A-Za-z]+-\d$", base):
@@ -78,3 +80,68 @@ def parse(name: str) -> SpecimenId:
             s.rep = m["rep"]
         s.core_mm = float(core) if core else None
     return s
+
+
+# --- Kanoniskie ID (paraugu reģistrs) ---------------------------------------------------------
+# Forma: <dēlis>.<plāksne>-<lokācija>[<papildu cipars>]-<serde>[-<atkārtojums>],
+# piem. 2.2-E-5-1, 2.3-B3-10-2, 2.2-A5-5-1 (papildu cipars pielikts burtam, lai forma būtu viennozīmīga).
+# Paneļa ID = sijas ID bez atkārtojuma, tāpēc no tā izgrieztās sijas atrod pēc prefiksa.
+# Neviennozīmīgie gadījumi (check=True) ir jāapstiprina reģistra lapā "Aizstājvārdi".
+_EXPLICIT = {
+    "1.3-10-x-3": ("1.3-X-10-3", "lokācija un serde samainītas vietām", False),
+    "2.5-A-5-5-3": ("2.2-A5-5-3", "2.5 dēļa nav; Metrum tai pašā dienā ir 2.2-A-5-5-3", True),
+    "2.2-7.5-1": ("2.2-E-7.5-1", "trūkst lokācijas burta E", False),
+    "2.2-A-5-5-1 kluda": ("2.2-A5-5-1", "Metrum faila nosaukumā piezīme 'kluda'", True),
+    "2.2E-22": ("2.2-E-10-2", "otrs Metrum fails tam pašam paraugam?", True),
+    "Specimen_RawData_1": ("2.2-E-10-1", "Instron noklusētais faila nosaukums Metrum mapē", True),
+    "Specimen_RawData_2": ("2.2-E-10-2", "Instron noklusētais faila nosaukums Metrum mapē", True),
+    "M55": ("M5", "Polytec fails M55 — atkārtots M5 mērījums?", True),
+    "2.4-E5-2test": ("2.4-E-5-2", "Polytec testa mērījums", False),
+    "Balsa": ("Balsa-B1", "", False),
+    "ozols": ("Ozols", "", False),
+}
+
+
+def canonical_id(raw: str, session: str | None = None) -> tuple[str, str, bool]:
+    """Atgriež (kanoniskais ID, iemesls, jāpārbauda). Polytec sufiksu noņem iepriekš."""
+    r = str(raw).strip().replace("\xa0", " ").strip()
+    if r in _EXPLICIT:
+        return _EXPLICIT[r]
+    if session == "2026-03-06" and re.fullmatch(r"[1-5]", r):
+        return f"1L10-{r}", "Polytec faili 06.03 nosaukti tikai ar numuru (06.03 politek.xlsx)", False
+    if m := re.fullmatch(r"ozols-?(\d+)", r, re.I):
+        return "Ozols", f"Polytec atkārtojums Nr. {m[1]} vienam ozola paraugam?", True
+    if re.fullmatch(r"P-Ax*", r):
+        return "P-A", "Polytec sufikss pievienots bez atdalītāja" if r != "P-A" else "", False
+    if r.startswith("B1-") or r == "B1":
+        return "Balsa-B1", "balsas parauga Polytec mērījumu varianti (2025)", False
+    s = parse(r)
+    if s.family != "aspen_sandwich":
+        return s.specimen, "", False
+    loc = {"XX": "X"}.get(s.location or "", s.location or "")
+    core, why = s.core_mm, []
+    if core is None and s.rep is not None:
+        core = 10.0
+        why.append("serde 10 mm pēc parauga biezuma (~16 mm)")
+    if not loc:
+        why.append("trūkst lokācijas burta")
+    if s.location == "XX":
+        why.append("XX = X (līme)")
+    cid = f"{s.board}.{s.plank}-{loc}{s.extra or ''}-" + (f"{core:g}" if core else "")
+    if s.rep:
+        cid += f"-{s.rep}"
+    if cid != r and not why:
+        why.append("formāts saskaņots")
+    return cid, "; ".join(why) if cid != r else "", False
+
+
+_CANON_RE = re.compile(r"^(?P<board>\d)\.(?P<plank>\d)-(?P<loc>[A-Z]+)(?P<extra>\d?)-(?P<core>\d+(?:\.\d+)?)"
+                       r"(?:-(?P<rep>\d+))?$")
+
+
+def parse_canonical(cid: str) -> SpecimenId:
+    """Kanoniskā ID sadalīšana (2.2-A5-5-1 -> dēlis 2, plāksne 2, A, papildu 5, serde 5, atk. 1)."""
+    if m := _CANON_RE.match(cid):
+        return SpecimenId(raw=cid, specimen=cid, family="aspen_sandwich", board=m["board"], plank=m["plank"],
+                          location=m["loc"], core_mm=float(m["core"]), rep=m["rep"], extra=m["extra"] or None)
+    return parse(cid)

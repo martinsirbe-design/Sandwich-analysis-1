@@ -7,3 +7,6 @@ data/
 *.avi
 *.svd
 ~$*
+
+# paraugu reģistrs tiek versionēts
+!registry/*.xlsx
