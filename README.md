@@ -1,0 +1,36 @@
+# Sandwich — sendvičpaneļu eksperimentālo datu apstrāde un analīze (RTU, 2026)
+
+Hibrīdapses / papeles / balsas serdes sendvičpaneļi ar bērza saplākšņa ārējām kārtām.
+Trīs testēšanas metodes: **Polytec** vibrometrija (E_D, G_D, η), **Instron** 4-punktu liece (E_S, MOR)
+un **I-Metrum** DIC (E_DIC).
+
+Neapstrādātie dati glabājas OneDrive (`Dati 2026/Sandwich tests`) un **netiek** kopēti repozitorijā.
+Kods tos tikai lasa.
+
+## Dokumentācija
+- [docs/01_datu_inventarizacija.md](docs/01_datu_inventarizacija.md) — kas ir datos, testu sesijas, atrastās kļūdas, ieteicamā struktūra
+- [docs/02_analizes_scenariji.md](docs/02_analizes_scenariji.md) — tālākās analīzes scenāriji un secība
+
+## Struktūra
+```
+sandwich/            Python pakotne
+  config.py          datu ceļš (SANDWICH_DATA_ROOT), testa ģeometrija
+  naming.py          paraugu apzīmējumu parsēšana
+  io_instron.py      Bluehill Results/RawData CSV
+  io_metrum.py       Metrum CSV -> izliekums -> EI, E_DIC  (.m skripta Python versija)
+  io_polytec.py      FFT spektri -> f0, η (pusjauda), E_D/G_D pēc ASTM E1876
+scripts/
+  01_inventory.py        visu failu klasifikācija -> outputs/inventory*.csv
+  02_static_bending.py   Instron + Metrum -> outputs/static_bending.csv
+matlab/              oriģinālais MATLAB skripts (atsaucei)
+```
+
+## Palaišana
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+$env:PYTHONIOENCODING = "utf-8"
+# ja dati citā vietā: $env:SANDWICH_DATA_ROOT = "D:\...\Sandwich tests"
+.venv\Scripts\python scripts\01_inventory.py
+.venv\Scripts\python scripts\02_static_bending.py
+```
