@@ -20,6 +20,10 @@ Mērķis — katra skaitļa izcelsmi var izsekot līdz neapstrādātajam failam;
 
 ## B. Metožu salīdzinājums: E_D ↔ E_S ↔ E_DIC (prioritāte 1)
 
+> **Svarīgi:** ASTM E1876 dinamiskā moduļa formula pieņem viendabīgu Eulera–Bernulli siju. Sendvičpaneļiem
+> (slāņaina uzbūve, mīksta serde, bīdes deformācija) tā nav korekta — E_D pēc šī standarta ir tikai šķietamais
+> (ekvivalentais) modulis un nav tieši salīdzināms ar E_S/E_DIC. Pareizā pieeja — scenārijs C (D un S no vairākām modām).
+
 - Bland–Altman diagrammas (nobīde ± 1.96 SD) katrai metožu pārei, atsevišķi 1. grupai (C–F sijas) un 2. grupai (A/B paneļi).
 - Atskaitē minētā 4–5 % atšķirība E_D > E_S: pārbaudīt ar bootstrap ticamības intervālu; vai atšķirība atkarīga no serdes biezuma (5 / 7.5 / 10 mm) un L/t.
 - Ģeometrijas ietekme: E_D atkarībā no L/t un b/t (ASTM E1876 nosacījumi L ≥ 20t, b ≤ 5t) — kvantitatīvi pamatot 1. secinājumu.

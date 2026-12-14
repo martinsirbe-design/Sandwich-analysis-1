@@ -29,8 +29,8 @@ Papildu dati ārējā diskā **`E:\`** (nav OneDrive):
 | 2026-02-17/18 | Polytec (+ Instron/Metrum tikai `E:\Sandwich`) | 2.2E/2.3E/2.4E-1/2 (16 mm biezi) | Izmēru fails `18.02/11.02.2026 izmēri.xlsx` — nosaukums neatbilst sesijai; Instron CSV pārsaglabāti Excel (nosaukumi `2.20E-01`) |
 | 2026-02-23 | Polytec | 2.x-E5-n, 2.x-E7.5-n | |
 | 2026-02-25 | Instron + Metrum | tie paši 12 E5/E7.5 paraugi | |
-| 2026-03-06 | Polytec | 1L10-1…5 | Faili nosaukti `1x, 1xx, …, 5v` (bez `1L10`); sasaiste tikai caur `06.03 politek.xlsx` |
-| 2026-03-09 | Instron + Metrum | 1L10-1…4 | |
+| 2026-03-06 | Polytec | 1L10-1…5 | ~10:54–13:24 (`.svd` laikspiedols); faili nosaukti `1x, 1xx, …, 5v` (bez `1L10`); sasaiste tikai caur `06.03 politek.xlsx` |
+| 2026-03-09 | Instron + Metrum | 1L10-1…4 | Bluehill atskaite 14:46; izmēru fails saglabāts 13:54 |
 | 2026-03-16 | Polytec | UK-L-5-n, UK-L-7.5-n | Nav statisko testu |
 | 2026-03-24 | Polytec | P-5-1…4, P-7.5-1…4 (papele) | |
 | 2026-03-31 | Instron + Metrum | P-5-1…4, P-7.5-2…4 | |
@@ -60,7 +60,7 @@ Parsētājs: `sandwich/naming.py`.
 **Kopsavilkuma darbgrāmatas**
 - `Sandwich-E-calculation 31.03.2026.xlsx`, lapa `E`, sesija 24.03: P sērijas rindās kopēšanas kļūda — visām rindām Instron = 7.722, Instron cal. = 78.41, Metrum = 83.43; kolonnā ηt ievietotas MOR vērtības.
 - `Instron-E_aprēķins.xlsx` (lapa `E`) un `ozols tabula.xlsx` (lapa `Kopa`) — `#REF!` kļūdas.
-- 1L10 sērija: `Sandwich-E-calculation 31.03.2026.xlsx` E_D = 2.69–2.81 GPa ir **ievadīti kā skaitļi** (nav formulas), `06.03 politek.xlsx` E kolonna 1L10 tukša. Pārbaude: (1) MAC — `1x` 472.5 Hz ir 1. lieces forma (MAC 0.985), `1xx` 1280 Hz — 2. (0.87); (2) `.svd` kameras attēls — lāzers vērsts pret 18 mm (b) skaldni, t.i., liece t = 11.5 mm virzienā; (3) ASTM E1876 → **E_D = 5.3–5.6 GPa** (ar samainītiem b/t 1.9–2.4 GPa — arī neatbilst 2.7). Tātad 2.7 GPa izcelsme nav reproducējama. Bet E_D 5.5 ir ~40 % virs E_DIC 3.5–3.9 — ievērojami vairāk nekā E sērijai (4–5 %); jānoskaidro (masa? izmēri? cits materiāls 1L sērijai?).
+- 1L10 sērija: `Sandwich-E-calculation 31.03.2026.xlsx` E_D = 2.69–2.81 GPa ir **ievadīti kā skaitļi** (nav formulas), `06.03 politek.xlsx` E kolonna 1L10 tukša. Pārbaude: (1) MAC — `1x` 472.5 Hz ir 1. lieces forma (MAC 0.985), `1xx` 1280 Hz — 2. (0.87); (2) `.svd` kameras attēls — lāzers vērsts pret 18 mm (b) skaldni, t.i., liece t = 11.5 mm virzienā; (3) ASTM E1876 → **E_D = 5.3–5.6 GPa** (viendabīgas sijas formula — sendvičiem nav korekta, sk. 02 C) (ar samainītiem b/t 1.9–2.4 GPa — arī neatbilst 2.7). Tātad 2.7 GPa izcelsme nav reproducējama. Bet E_D 5.5 ir ~40 % virs E_DIC 3.5–3.9 — ievērojami vairāk nekā E sērijai (4–5 %); jānoskaidro (masa? izmēri? cits materiāls 1L sērijai?).
 - Vairākas viena faila versijas: `Apkopojums.xlsx` / `Apkopojums 09.01.2026.xlsx`; `Sandwich data all.xlsx` / `… 09.02.2026.xlsx` / `… 09.02.2026_1 (1).xlsx`; `Sandwich-E-calculation (4).xlsx` / `… 31.03.2026.xlsx`; `Rezultātu grafiki.xlsx` divās vietās; `Aspen-sandwich-labots2.xlsx` divās mapēs (atšķiras saturā). Nav skaidrs, kura ir galīgā.
 
 **Metrum**

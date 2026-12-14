@@ -16,9 +16,8 @@ _SUFFIX_RE = re.compile(r"(?P<suffix>(?:x+|v+)h?|h|kopa)(?P<rep>\d*)$", re.IGNOR
 _MAIN_RE = re.compile(
     r"^(?P<board>\d)\.(?P<plank>\d)[-.]?"          # 2.3-  / 2.3.
     r"(?P<loc>[A-Za-z]{1,2})?-?"                    # E / A / B / x / FF
-    r"(?:(?P<extra>\d)-(?=\d))?"                    # B-3-10 gadījums
+    r"(?:(?<=-)(?P<extra>\d)-(?=\d))?"               # B-3-10-1, A-5-5-1 (pirms serdes, pēc '-')
     r"(?P<core>\d+(?:\.\d+)?)?"                      # 5 / 7.5 / 10
-    r"(?:-(?P<core2>\d+(?:\.\d+)?))?"                # 2.2-A-5-5-1 (dubults 5)
     r"(?:-(?P<rep>\d+))?$"
 )
 
@@ -73,7 +72,7 @@ def parse(name: str) -> SpecimenId:
         s.location = (m["loc"] or "").upper() or None
         core = m["core"]
         # '2.2E-1' formātā (17./18.02) skaitlis pēc E ir atkārtojums, nevis serde
-        if core and m["rep"] is None and m["core2"] is None and re.match(r"^\d\.\d[A-Za-z]+-\d$", base):
+        if core and m["rep"] is None and re.match(r"^\d\.\d[A-Za-z]+-\d$", base):
             s.rep, core = core, None
         else:
             s.rep = m["rep"]
