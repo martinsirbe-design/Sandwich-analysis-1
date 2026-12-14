@@ -115,6 +115,9 @@ def canonical_id(raw: str, session: str | None = None) -> tuple[str, str, bool]:
         return "P-A", "Polytec sufikss pievienots bez atdalītāja" if r != "P-A" else "", False
     if r.startswith("B1-") or r == "B1":
         return "Balsa-B1", "balsas parauga Polytec mērījumu varianti (2025)", False
+    if m := re.fullmatch(r"(\d\.\d)([A-Za-z]{1,2})(\d)-(\d+(?:\.\d+)?)(?:-(\d+))?", r):
+        cid = f"{m[1]}-{m[2].upper()}{m[3]}-{m[4]}" + (f"-{m[5]}" if m[5] else "")
+        return cid, "formāts saskaņots", False
     s = parse(r)
     if s.family != "aspen_sandwich":
         return s.specimen, "", False

@@ -47,3 +47,8 @@ $env:PYTHONIOENCODING = "utf-8"
 visi atsevišķie izmēru mērījumi, nosaukumu aizstājvārdi un atvērtās pārbaudes. Pelēkās šūnas — no datiem,
 zilās — priekšlikumi pārbaudei, dzeltenās — jāaizpilda. Kad reģistrs aizpildīts, tas ir paraugu datu avots
 apstrādes skriptiem (kanoniskie ID: `sandwich.naming.canonical_id`).
+
+Lapa „Rezultāti” ielasa iepriekšējo rezultātu apkopojumu (`Documents/RTU/Bakalaura darbi 2026/Katrīna MA/
+Rezultātu grafiki.xlsx`), un materiālu apraksts lapā „Sērijas” ir ņemts no tās pašas mapes
+„Sendvičpaneļu eksperimentālo datu rezultāti un analīze.docx”. Δρ un ΔR_m kolonnas salīdzina šos skaitļus ar
+reģistra izmēriem un Instron izejas failiem; sijas nosaukums tiek pārbaudīts pēc R_m.

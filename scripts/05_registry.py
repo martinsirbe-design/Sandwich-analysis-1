@@ -49,6 +49,11 @@ DIM_SOURCES = [
 # Pieļaujamā novirze no parauga mediānas: max(mm, daļa). Lielāka -> izslēgts, jāpārbauda.
 TOL = {"L": (1.5, 0.03), "b": (1.5, 0.03), "t": (0.6, 0.05)}
 
+# Iepriekšējais rezultātu apkopojums (K. maģistra darbs): apraksts .docx un skaitļi .xlsx
+KAT_DIR = Path.home() / "Documents" / "RTU" / "Bakalaura darbi 2026" / "Katrīna MA"
+KAT_XLSX = KAT_DIR / "Rezultātu grafiki.xlsx"
+KAT_DOCX = "Sendvičpaneļu eksperimentālo datu rezultāti un analīze.docx"
+
 
 # ----------------------------------------------------------------------------- nolasīšana
 def _num(v):
@@ -195,6 +200,89 @@ def collect_tests():
     return tests, aliases
 
 
+# ----------------------------------------------------------------------------- iepriekšējie rezultāti
+RES_FIELDS = ["rho", "ED", "ED6874", "GD", "etaf", "etat", "EDIC", "ES", "Rm"]
+
+
+def collect_katrina(instron_mor):
+    """Rezultāti no 'Rezultātu grafiki.xlsx'.
+
+    Lapa1 kopsavilkums (1. grupa A3:J10, 2. grupa M3:X14) ir korelāciju un attēlu pamatā — tas ir primārais
+    paneļu avots. Lapa2 67.–122. rinda dod sijas (E_DIC, E_S, R_m) un paneļus, kuru nav Lapa1.
+    Sijas nosaukumu pārbauda pēc R_m pret Instron izejas failu; ja R_m sakrīt ar cita parauga failu,
+    rinda tiek piesaistīta tam (ar piezīmi). Atgriež (rindas, pārbaudes).
+    """
+    if not KAT_XLSX.exists():
+        print(f"[brīdinājums] nav {KAT_XLSX} — lapa 'Rezultāti' būs tukša")
+        return [], []
+    wb = openpyxl.load_workbook(KAT_XLSX, data_only=True)
+    l1, l2 = wb["Lapa1"], wb["Lapa2"]
+    v = lambda ws, ref: (ws[ref].value if isinstance(ws[ref].value, (int, float)) else None)  # noqa: E731
+    rows, checks, seen = [], [], set()
+
+    def add(raw, kind, group, src, note="", **vals):
+        cid = naming.canonical_id(raw)[0]
+        rows.append(dict(id=cid, raw=raw, kind=kind, group=group, src=src, note=note,
+                         **{f: vals.get(f) for f in RES_FIELDS}))
+        seen.add(cid)
+
+    for r in range(3, 11):   # 1. grupa: lieces paraugi (E)
+        add(l1[f"A{r}"].value, "mātes paraugs (sijām vid.)", "1 — liece (C–F)", f"Lapa1!A{r}:J{r}",
+            rho=v(l1, f"D{r}"), ED=v(l1, f"E{r}"), ED6874=v(l1, f"F{r}"), EDIC=v(l1, f"G{r}"),
+            ES=v(l1, f"H{r}"), Rm=v(l1, f"I{r}"), etaf=v(l1, f"J{r}"))
+    for r in range(3, 15):   # 2. grupa: vērpes paneļi (A, B) + salīdzinājums
+        add(l1[f"M{r}"].value, "mātes paraugs (sijām vid.)", "2 — vērpe (A, B)", f"Lapa1!M{r}:X{r}",
+            rho=v(l1, f"P{r}"), ED=v(l1, f"Q{r}"), ED6874=v(l1, f"R{r}"), EDIC=v(l1, f"S{r}"),
+            ES=v(l1, f"T{r}"), Rm=v(l1, f"U{r}"), GD=v(l1, f"V{r}"), etaf=v(l1, f"W{r}"), etat=v(l1, f"X{r}"))
+
+    # η un ρ/E_D papildu paneļiem (Lapa2 palīgtabulas)
+    rhoE = {l2[f"AC{r}"].value: (v(l2, f"AD{r}"), v(l2, f"AE{r}")) for r in range(3, 14) if l2[f"AC{r}"].value}
+    etaf = {l2[f"AC{r}"].value: (v(l2, f"AE{r}"), f"Lapa2!AE{r}") for r in range(46, 76) if l2[f"AC{r}"].value}
+    etat = {l2[f"AC{r}"].value: (v(l2, f"AE{r}"), f"Lapa2!AE{r}") for r in range(77, 93) if l2[f"AC{r}"].value}
+
+    for r in range(67, 123):
+        raw = l2[f"E{r}"].value
+        if not raw or not isinstance(raw, str):
+            continue
+        cid = naming.canonical_id(raw)[0]
+        if v(l2, f"K{r}") is not None:          # panelis ar Polytec rezultātiem
+            if cid not in seen:
+                add(raw, "panelis", "—", f"Lapa2!E{r}:O{r}", rho=v(l2, f"J{r}"), ED=v(l2, f"K{r}"),
+                    ED6874=v(l2, f"L{r}"), GD=v(l2, f"M{r}"), etaf=v(l2, f"N{r}"), etat=v(l2, f"O{r}"))
+            continue
+        if v(l2, f"U{r}") is None and v(l2, f"S{r}") is None:
+            continue
+        rm, note = v(l2, f"U{r}"), ""
+        mor = instron_mor.get(cid)
+        if rm is not None and mor is not None and abs(rm - mor) > 0.05:
+            other = [c for c, x in instron_mor.items() if abs(x - rm) < 0.006 and c != cid]
+            if len(other) == 1:
+                note = (f"Katrīnas tabulā nosaukts '{raw}', bet R_m = {rm:.2f} sakrīt ar Instron failu "
+                        f"{other[0]} (savam paraugam Instron R_m = {mor:.2f}) — piesaistīts {other[0]}")
+                checks.append((f"{cid} ↔ {other[0]}", "Rezultāti",
+                               f"'{KAT_XLSX.name}' Lapa2 E{r}: {note}. Kopsavilkuma tabula (Lapa1, korelācijas, "
+                               f"attēli) ir pareiza; samainītas tikai detalizētās rindas un to paneļa vidējie "
+                               f"Lapa2 S–U kolonnās.", "Jāpārbauda"))
+                cid = other[0]
+        rows.append(dict(id=cid, raw=raw, kind="sija", group="sija", src=f"Lapa2!E{r};J{r};S{r}:U{r}",
+                         note=note, rho=v(l2, f"J{r}"), ED=None, ED6874=None, GD=None, etaf=None, etat=None,
+                         EDIC=v(l2, f"S{r}"), ES=v(l2, f"T{r}"), Rm=rm))
+        seen.add(cid)
+
+    for name, (rho, ed) in rhoE.items():
+        cid = naming.canonical_id(name)[0]
+        if cid not in seen:
+            add(name, "panelis", "1 — liece (C–F)", "Lapa2!AC3:AE13", rho=rho, ED=ed)
+    by = {r["id"]: r for r in rows}
+    for d, f in ((etaf, "etaf"), (etat, "etat")):
+        for name, (x, src) in d.items():
+            r = by.get(naming.canonical_id(name)[0])
+            if r is not None and r[f] is None and x is not None:
+                r[f] = x
+                r["src"] += f"; {src}"
+    return rows, checks
+
+
 # ----------------------------------------------------------------------------- sērijas
 def series_for(cid):
     s = naming.parse_canonical(cid)
@@ -209,7 +297,7 @@ def series_for(cid):
         return f"UK-L-{s.core_mm:g}"
     if s.family == "poplar":
         return f"P-{s.core_mm:g}"
-    return {"M": "M", "SW": "SW", "P": "P1–P4"}.get(s.family, cid)
+    return {"M": "M", "SW": "SW", "P": "P-A"}.get(s.family, cid)
 
 
 SERIES_HINTS = {
@@ -224,26 +312,64 @@ SERIES_HINTS = {
     "P-5": ("Papeles serde?", 5, "t≈6.0 mm; P-5-5 panelim t=8.5 mm — sk. Pārbaudes"),
     "P-7.5": ("Papeles serde?", 7.5, "t≈8.5 mm; P-7.5-5 panelim t=6.1 mm — sk. Pārbaudes"),
     "M": ("M sērija", None, "M5, M6 — paneļi; M1–M4 sijas (L≈198)"),
-    "SW": ("SW sērija", None, "SW2–SW4 paneļi; SW3.x, SW4.x no tiem izgrieztas sijas"),
-    "P1–P4": ("P sērija (P1–P4)", None, "P4 panelis (b≈132), P1–P3 sijas (b≈31)"),
-    "P-A": ("Excel 'Pt-7mm'", None, "2025. g. torx panelis"),
-    "Balsa-B1": ("Balsa (2025)", None, "tikai Polytec, E:\\Polytec\\Sandwich\\balsa 26.06.25"),
+    "SW": ("Balsas serde?", 6, "SW2–SW4 paneļi; SW3.x, SW4.x no tiem izgrieztas sijas. Katrīnas tabulā SW3.x, "
+                               "SW4.x ir zem 'Bt-7mm' (balsa); ρ≈410 un t≈11.8 kā Balsa-B1 — apstiprināt"),
+    "P-A": ("Papeles serde", 7, "Excel 'Pt-7mm'. 2025. g. torx panelis b=228; no tā izgrieztas P1–P3 (b≈31) "
+                                "un P4 (b≈132): 3·31+132+zāģējumi ≈ 228"),
+    "Balsa-B1": ("Balsas serde", 6, "Excel 'Bt-7mm'; t=12.1 → serde ≈6 mm, ja segums ≈3 mm. Polytec "
+                                    "E:\\Polytec\\Sandwich\\balsa 26.06.25"),
     "Ozols": ("Ozols (salīdzinājumam)", None, "viens bloks 354×171×39 mm; Polytec faili ozols-1…6"),
 }
 
+# Materiālu apraksts no Katrīnas .docx (nodaļa "Metodika"). Atslēgas = Sērijas lapas kolonnas.
+_ASPEN = {
+    "Serdes suga": "Hibrīdapse",
+    "Serdes šķiedru virziens": "parauga biezuma (t) virzienā; kubiņi 40×40 mm",
+    "Segums: materiāls": "Latvijas bērza saplāksnis, 2 šķērsslāņi (0°, 90°)",
+    "Uzbūve (slāņi no augšas)": "0° (gar L, ārējais) / 90° / līme / serde / līme / 90° / 0°",
+    "Līme": "fenola līmes piesūcināts papīrs",
+    "Presēšana (p, T, laiks)": "135 °C, 20 bar, 8.5 min",
+    "Izgatavotājs / avots": "Latvijas Finiera eksperimentālā rūpnīca, termoprese",
+    "Apraksts": "1. grupa: C–F lieces sijas (L ≥ 20t, b ≈ 40 mm); 2. grupa: A, B paneļi (b:L ≈ 2:3, vērpe)",
+}
+SERIES_MATERIAL = {
+    "2.x-5": {**_ASPEN, "Presēšana (p, T, laiks)": "135 °C, 19 bar, 7 min"},
+    "2.x-7.5": _ASPEN,
+    "2.x-10": _ASPEN,
+    "1.x-FF-10": {**_ASPEN, "Līme": "fenola līmes papīrs, 3 kārtas (FF)",
+                  "Apraksts": "līmes daudzuma ietekme: vairāk līmes slāņu"},
+    "1.x-X-10": {**_ASPEN, "Līme": "šķidrā līme (X)", "Apraksts": "līmes veida ietekme: šķidrā līme"},
+    "P-A": {"Serdes suga": "Ātraudzīgā papele",
+            "Apraksts": "salīdzinājumam; konstrukcija kā apses sērijām? Serde 6 vai 7 mm — sk. Pārbaudes"},
+    "Balsa-B1": {"Serdes suga": "Balsa",
+                 "Apraksts": "salīdzinājumam; konstrukcija kā apses sērijām? Serde 6 vai 7 mm — sk. Pārbaudes"},
+    "SW": {"Serdes suga": "Balsa",
+           "Apraksts": "Katrīnas 'Balsa' R_m un E_S = SW3.1–SW4.3 vidējie → balsas sendviča sijas"},
+}
+MAT_SRC = f"Katrīna, '{KAT_DOCX}', nodaļa 'Metodika'"
+
 CODES = [
-    ("E", "2.x-E-… (2025 garās sijas L≈470, no tām 2026 sijas L≈232–237)", ""),
-    ("A", "2.x-A-… (2025 torx paneļi b≈98–117, no tiem 22.01 sijas)", ""),
-    ("B", "2.4-B-7.5, 2.3-B-3-10", ""),
-    ("cipars pēc A/B (A5, B3)", "2.2-A5-5, 2.4-A5-5, 2.3-B3-10 (failos A-5-5, B-3-10)", ""),
-    ("X (XX)", "1.x-X-10 — Excel 'X', Polytec faili 'XX'", "šķidrā līme? (no .docx)"),
-    ("FF", "1.x-FF-10", "3× līmes papīrs? (no .docx)"),
-    ("1. cipars (1.x / 2.x)", "dēlis / paneļu partija", ""),
-    ("2. cipars (x.2 / x.3 / x.4)", "plāksne dēļa ietvaros", ""),
+    ("E", "2.x-E-… (2025 garās sijas L≈470, no tām 2026 sijas L≈232–237)",
+     "Apraksts: lokācija nesazāģētajā panelī (1. att.). C, D, E, F — lieces paraugi, L ≥ 20t, b ≈ 40 mm "
+     "(viens serdes kubiņš) — 1. grupa"),
+    ("A", "2.x-A-… (2025 torx paneļi b≈98–117, no tiem 22.01 sijas)",
+     "Apraksts: A, B — paneļi ar b:L ≈ 2:3 vērpes formas ierosināšanai — 2. grupa"),
+    ("B", "2.4-B-7.5, 2.3-B3-10", "Apraksts: kā A (2. grupa, vērpe)"),
+    ("C, D, F", "failos nav atrasti", "Apraksts: lieces paraugi kā E (1. grupa)"),
+    ("cipars pēc A/B (A5, B3)", "2.2-A5-5, 2.4-A5-5, 2.3-B3-10 (failos A-5-5, B-3-10)",
+     "aprakstā nav minēts — paneļa daļa / atkārtojums?"),
+    ("X (XX)", "1.x-X-10 — Excel 'X', Polytec faili 'XX'", "Apraksts: šķidrā līme (nevis līmes papīrs)"),
+    ("FF", "1.x-FF-10", "Apraksts: 3 kārtas fenola līmes piesūcināta papīra"),
+    ("1. cipars (1.x / 2.x)", "dēlis / paneļu partija", "Apraksts: dēļa Nr. baļķī, no kura izgatavota serde"),
+    ("2. cipars (x.2 / x.3 / x.4)", "plāksne dēļa ietvaros", "Apraksts: parauga (paneļa) Nr."),
+    ("pēdējais skaitlis (5, 7.5, 10)", "2.x-E-5, 2.x-A-7.5 …", "Apraksts: serdes biezums, mm"),
+    ("At-/Pt-/Bt-/FFt-/Xt- …mm", "Katrīnas 'Rezultātu grafiki.xlsx'", "apses torx, papele, balsa, FF, X + serde"),
     ("L (1L10, UK-L)", "1L10-n, UK-L-5-n, UK-L-7.5-n", ""),
     ("UK", "UK-L-…", ""),
     ("P-5 / P-7.5", "24.03 paraugi", "papele?"),
-    ("P1–P4, M1–M6, SW2–SW4", "11.–16.02 paraugi", ""),
+    ("P1–P4", "11.–16.02 paraugi", "izgriezti no P-A (papeles serde, 'Pt-7mm')"),
+    ("SW2–SW4", "11.–16.02 paraugi", "balsas serde (Katrīnas 'Balsa' rezultāti = SW3.x, SW4.x vidējie)"),
+    ("M1–M6", "11.–16.02 paraugi", ""),
     ("Polytec x, xx, xxx…", "faila sufikss", "1., 2., 3. lieces moda (pārbaudīts ar MAC)"),
     ("Polytec v, vv…", "faila sufikss", "1., 2. vērpes moda"),
     ("Polytec h", "faila sufikss", "liece perpendikulārā virzienā (MAC: W1)"),
@@ -287,8 +413,12 @@ def build(force=False):
         sys.exit(f"{OUT} jau eksistē — tas var saturēt aizpildītus datus. Lietot --force, lai pārrakstītu.")
     dims, checks = collect_dimensions()
     tests, aliases = collect_tests()
+    ins = pd.read_csv(OUTPUT_DIR / "instron_results.csv")
+    ins["cid"] = [naming.canonical_id(x)[0] for x in ins.specimen_id.astype(str)]
+    instron_mor = ins.groupby("cid").MOR_MPa.first().to_dict()
+    kat, kat_checks = collect_katrina(instron_mor)
 
-    ids = set(dims.id) | set(tests)
+    ids = set(dims.id) | set(tests) | {r["id"] for r in kat}
     ids = sorted(ids, key=lambda s: (series_for(s), s))
 
     # paneļa / sijas tips un mātes panelis
@@ -298,6 +428,8 @@ def build(force=False):
             return "panelis" if bmed[cid] > 60 else "sija"
         return "sija" if naming.parse_canonical(cid).rep else "panelis"
     def parent(cid):
+        if re.fullmatch(r"P[1-4]", cid):
+            return "P-A"
         m = re.match(r"^(.*)-\d+$", cid) if re.match(r"^\d\.\d-", cid) else re.match(r"^(SW\d)\.\d$", cid)
         if m and m[1] in ids:
             return m[1]
@@ -309,15 +441,18 @@ def build(force=False):
 
     # --- Paraugi
     ws = wb.create_sheet("Paraugi")
-    H = ["Parauga ID", "Tips", "Mātes panelis", "Sērija", "Dēlis", "Plāksne", "Lokācija",
+    H = ["Parauga ID", "Tips", "Mātes panelis", "Sērija", "Dēlis", "Paneļa Nr.", "Lokācija",
          "Serde nom., mm", "Atkārt.", "Serdes suga", "Līme", "L, mm", "b, mm", "t, mm", "m, g",
          "ρ, kg/m³", "n (L/b/t/m)", "Polytec", "Instron", "Metrum", "Izmēru avots",
+         "E_DIC, GPa", "E_S, GPa", "R_m, MPa", "η_f1", "η_t1",
          "Vieta panelī / izgriešanas shēma", "Orientācija (šķiedras, augšpuse)", "Mitrums, %",
          "Testa statuss", "Bojājuma veids", "Piezīmes"]
     K = ["auto", "prop", "prop", "prop", "auto", "auto", "auto", "auto", "auto", "calc", "calc",
          "calc", "calc", "calc", "calc", "calc", "calc", "auto", "auto", "auto", "auto",
+         "calc", "calc", "calc", "calc", "calc",
          "fill", "fill", "fill", "fill", "fill", "fill"]
-    W = [16, 9, 13, 11, 6, 7, 8, 8, 7, 14, 14, 8, 8, 7, 8, 8, 10, 22, 11, 11, 30, 22, 20, 9, 12, 16, 30]
+    W = [16, 9, 13, 11, 6, 7, 8, 8, 7, 14, 14, 8, 8, 7, 8, 8, 10, 22, 11, 11, 30, 8, 8, 8, 8, 8,
+         22, 20, 9, 12, 16, 30]
     src_of = dims.groupby("id").src.first()
     N = len(ids) + 1
     ws.append(H)
@@ -340,6 +475,8 @@ def build(force=False):
             ds = sorted(d for d in t.get(meth, set()) if d)
             row.append("; ".join(ds) if ds else ("jā (datums?)" if meth in t else ""))
         row.append(src_of.get(cid, ""))
+        for col in ("N", "O", "P", "L", "M"):   # E_DIC, E_S, R_m, η_f1, η_t1 no lapas 'Rezultāti'
+            row.append(f"=IFERROR(1/(1/INDEX('Rezultāti'!${col}$2:${col}$400,MATCH($A{i},'Rezultāti'!$A$2:$A$400,0))),\"\")")
         row += [""] * 6
         ws.append(row)
     # Polytec datumi 2025. g. paneļiem no "Sandwich data all.xlsx"
@@ -357,16 +494,24 @@ def build(force=False):
         "n (L/b/t/m)": "Iekļauto mērījumu skaits lapā 'Izmēri'.",
         "Polytec": "Sesiju datumi no mapju nosaukumiem; '(Excel)' — no 'Sandwich data all.xlsx'.",
         "Testa statuss": "derīgs / daļēji derīgs / nederīgs / netestēts",
+        "E_DIC, GPa": "No lapas 'Rezultāti' (Katrīnas apkopojums). Panelim — vidējais no sijām.",
+        "R_m, MPa": "No lapas 'Rezultāti'. Panelim — vidējais no sijām.",
+        "η_f1": "1. lieces modas slāpēšana (Polytec), no lapas 'Rezultāti'.",
+        "η_t1": "1. vērpes modas slāpēšana (Polytec), no lapas 'Rezultāti'.",
     })
     for r in range(2, N + 1):
         for c in (12, 13, 14, 15):
             ws.cell(r, c).number_format = "0.00"
         ws.cell(r, 16).number_format = "0"
         ws.cell(r, 8).number_format = "0.0"
+        for c in (22, 23, 24):
+            ws.cell(r, c).number_format = "0.00"
+        for c in (25, 26):
+            ws.cell(r, c).number_format = "0.0000"
     dv = DataValidation(type="list", formula1='"sija,panelis"', allow_blank=True)
     ws.add_data_validation(dv); dv.add(f"B2:B{N}")
     dv2 = DataValidation(type="list", formula1='"derīgs,daļēji derīgs,nederīgs,netestēts"', allow_blank=True)
-    ws.add_data_validation(dv2); dv2.add(f"Y2:Y{N}")
+    ws.add_data_validation(dv2); dv2.add(f"AD2:AD{N}")
     dv3 = DataValidation(type="list", formula1=f"='Sērijas'!$A$2:$A$60", allow_blank=True)
     ws.add_data_validation(dv3); dv3.add(f"D2:D{N}")
 
@@ -385,19 +530,80 @@ def build(force=False):
     ss.append(HS)
     for i, s in enumerate(series, start=2):
         grp, core, hint = SERIES_HINTS.get(s, ("", None, ""))
-        ss.append([s, f"=COUNTIF(Paraugi!$D$2:$D${N},A{i})", "", core, "", "", "", "", "", "", "",
-                   "", "", "", grp, hint,
+        mat = SERIES_MATERIAL.get(s, {})
+        mrow = [mat.get(h, "") for h in HS[2:14]]
+        mrow[1] = core
+        if s in ("2.x-5", "2.x-7.5", "2.x-10", "1.x-FF-10", "1.x-X-10", "P-A", "Balsa-B1", "SW"):
+            mrow[4] = f"=IFERROR(ROUND((R{i}-D{i})/2,2),\"\")"
+        ss.append([s, f"=COUNTIF(Paraugi!$D$2:$D${N},A{i})"] + mrow + [grp, hint,
                    f"=IFERROR(AVERAGEIFS(Paraugi!$P$2:$P${N},Paraugi!$D$2:$D${N},A{i},Paraugi!$B$2:$B${N},\"sija\"),\"\")",
                    f"=IFERROR(AVERAGEIFS(Paraugi!$N$2:$N${N},Paraugi!$D$2:$D${N},A{i}),\"\")"])
     style_sheet(ss, HS, KS, WS, comments={
         "Grupa (pagaidu)": "Pagaidu nosaukums atskaitei — aizstāt ar īsto.",
         "Ko liecina dati": "Atrastais failos; nav apstiprināts.",
+        "Seguma biezums, mm": "Aprēķins: (vid. t − serde)/2 — novērtējums, ja nav zināms nominālais.",
+        "Serdes suga": f"Zilās šūnas aizpildītas no apraksta: {MAT_SRC}. Pārbaudīt.",
     })
+    for r in range(2, ss.max_row + 1):    # aprakstā dotās vērtības — zilas (priekšlikums)
+        for c in range(3, 15):
+            if ss.cell(r, c).value not in (None, ""):
+                ss.cell(r, c).fill = F_PROP
     for r in range(2, ss.max_row + 1):
         ss.cell(r, 17).number_format = "0"
         ss.cell(r, 18).number_format = "0.00"
         for c in range(1, 19):
             ss.cell(r, c).alignment = Alignment(wrap_text=True, vertical="top")
+
+    # --- Rezultāti (Katrīnas apkopojums)
+    wr = wb.create_sheet("Rezultāti")
+    HR = ["Parauga ID", "Nosaukums failā", "Tips", "Mātes panelis", "Grupa", "ρ (Katrīna), kg/m³",
+          "ρ reģistrā, kg/m³", "Δρ, %", "E_D (E1876)*, GPa", "E_D (D6874)*, GPa", "G_D (E1876)*, GPa",
+          "η_f1", "η_t1", "E_DIC, GPa", "E_S, GPa", "R_m, MPa", "R_m Instron izejas fails, MPa",
+          "ΔR_m, MPa", "Avots (Rezultātu grafiki.xlsx)", "Piezīme"]
+    wr.append(HR)
+    children = defaultdict(list)
+    for c in ids:
+        if parent(c):
+            children[parent(c)].append(c)
+    order = {"sija": 1}
+    for i, r in enumerate(sorted(kat, key=lambda r: (series_for(r["id"]), parent(r["id"]) or r["id"], order.get(r["kind"], 0), r["id"])),
+                          start=2):
+        cid = r["id"]
+        if r["kind"] == "sija":
+            q, qn = instron_mor.get(cid), ""
+        else:
+            ch = [instron_mor[c] for c in children.get(cid, []) if c in instron_mor]
+            q = round(sum(ch) / len(ch), 3) if ch else None
+            qn = f"Instron: vid. no {len(ch)} sijām" if ch else ""
+        note = "; ".join(x for x in (r["note"], qn) if x)
+        wr.append([cid, r["raw"], r["kind"],
+                   f"=IFERROR(INDEX(Paraugi!$C$2:$C${N},MATCH($A{i},Paraugi!$A$2:$A${N},0))&\"\",\"\")",
+                   r["group"], r["rho"],
+                   f"=IFERROR(1/(1/INDEX(Paraugi!$P$2:$P${N},MATCH($A{i},Paraugi!$A$2:$A${N},0))),\"\")",
+                   f"=IF(AND(ISNUMBER(F{i}),ISNUMBER(G{i})),(F{i}-G{i})/G{i}*100,\"\")",
+                   r["ED"], r["ED6874"], r["GD"], r["etaf"], r["etat"], r["EDIC"], r["ES"], r["Rm"], q,
+                   f"=IF(AND(ISNUMBER(P{i}),ISNUMBER(Q{i})),P{i}-Q{i},\"\")", r["src"], note])
+    KR = ["auto"] * 6 + ["calc", "calc"] + ["auto"] * 9 + ["calc", "auto", "auto"]
+    style_sheet(wr, HR, KR, [15, 15, 16, 12, 15, 9, 9, 7, 9, 9, 9, 8, 8, 8, 8, 8, 10, 8, 30, 60], comments={
+        "E_D (E1876)*, GPa": "ASTM E1876 pieņem viendabīgu materiālu — sendvičam tas NAV korekts modulis "
+                              "(neievēro bīdes deformāciju serdē). Lietot tikai salīdzināšanai.",
+        "G_D (E1876)*, GPa": "Kā E_D: no 1. vērpes modas pēc ASTM E1876 — sendvičam tikai salīdzinošs rādītājs.",
+        "Tips": "mātes paraugs (sijām vid.) — panelis vai 2025. g. garā sija; E_DIC, E_S, R_m ir vidējie no tā izgrieztajām sijām.",
+        "Δρ, %": "(ρ Katrīna − ρ reģistrā)/ρ reģistrā. Atšķirība > 2 % iekrāsota.",
+        "ΔR_m, MPa": "Katrīnas R_m − Instron izejas faila MOR (panelim — sijām vidēji). ≠ 0 iekrāsots.",
+        "Grupa": "1 — lieces paraugi C–F (L ≥ 20t); 2 — vērpes paneļi A, B (b:L ≈ 2:3), pēc Katrīnas apraksta.",
+    })
+    for r in range(2, wr.max_row + 1):
+        for c, f in ((6, "0"), (7, "0"), (8, "0.0"), (9, "0.00"), (10, "0.00"), (11, "0.000"), (12, "0.0000"),
+                     (13, "0.0000"), (14, "0.00"), (15, "0.00"), (16, "0.00"), (17, "0.00"), (18, "0.00")):
+            wr.cell(r, c).number_format = f
+        if wr.cell(r, 20).value:
+            wr.cell(r, 20).alignment = Alignment(wrap_text=True, vertical="top")
+    from openpyxl.formatting.rule import FormulaRule
+    last = wr.max_row
+    wr.conditional_formatting.add(f"H2:H{last}", FormulaRule(formula=["AND(ISNUMBER(H2),ABS(H2)>2)"], fill=F_BAD))
+    wr.conditional_formatting.add(f"R2:R{last}", FormulaRule(formula=["AND(ISNUMBER(R2),ABS(R2)>0.05)"],
+                                                              fill=F_BAD))
 
     # --- Izmēri (garais formāts)
     wi = wb.create_sheet("Izmēri")
@@ -471,9 +677,28 @@ def build(force=False):
     items += [
         ("P-7.5-5 / P-5-5", "Izmēri",
          f"P-7.5-5 t = {tmed.get('P-7.5-5', float('nan')):.2f} mm (kā P-5 sijām), P-5-5 t = "
-         f"{tmed.get('P-5-5', float('nan')):.2f} mm (kā P-7.5 sijām) — paneļu nosaukumi samainīti?", "Jāpārbauda"),
+         f"{tmed.get('P-5-5', float('nan')):.2f} mm (kā P-7.5 sijām); arī garums: P-7.5-5 L ≈ 276 (kā P-5 "
+         f"sijām), P-5-5 L ≈ 244 (P-7.5 sijas L ≈ 239) — paneļu nosaukumi samainīti?", "Jāpārbauda"),
         ("1.4-FF-10, 1.4-X-10", "Masa", "Masa failā '506++' / '500++' — virs svaru diapazona? Ievadīt, ja zināma.",
          "Jāievada"),
+    ]
+    items += kat_checks
+    bP3 = dims[(dims.id == "P3") & (dims.qty == "b") & (dims.include == "jā")].value.median()
+    items += [
+        ("P3", "Rezultāti",
+         f"Instron failā b = 91.11 mm (izmērīts {bP3:.2f}) → R_m = 13.72 MPa un E = 5.94 GPa par zemu. Ar pareizo "
+         f"b: R_m ≈ {13.72 * 91.11 / bP3:.1f} MPa. Katrīnas Lapa2 U100 (P-A = 40.20) to jau ievēro, bet Lapa1 U11 "
+         f"(P-A = 31.37, korelācijās un 6. att.) nē.", "Jālabo"),
+        ("P-A, Balsa-B1", "Sērijas",
+         "Aprakstā: 'papeles un balsas ... serdes augstumu 6 un 7 mm' (secībā papele 6, balsa 7). Excel: 'Pt-7mm' un "
+         "'Bt-7mm'. Pēc biezuma (seg. ≈ 3 mm): P-A t = 13.23 → serde ≈ 7; Balsa t = 12.14 → serde ≈ 6. "
+         "Reģistrā pieņemts papele 7, balsa 6.", "Jāpārbauda"),
+        ("SW2–SW4, SW3.x, SW4.x", "Sērijas",
+         "Katrīnas tabulā SW3.x/SW4.x ir zem 'Bt-7mm' (balsa), un 'Balsa' R_m = 56.59 un E_S = 5.61 ir tieši "
+         "SW3.1–SW4.3 vidējie; ρ ≈ 410, t ≈ 11.8 kā Balsa-B1 → pieņemts balsas serde. Vai Balsa-B1 (Polytec 2025) "
+         "ir tas pats materiāls kā SW2–SW4 paneļi? SW4 sijām E_DIC izkliede 0.9–23.7 GPa (Lapa2 S108–S110) — DIC rezultāts neticams.", "Jāpārbauda"),
+        ("1L10, UK-L, P-5, P-7.5, M", "Sērijas",
+         "Katrīnas aprakstā šīs sērijas nav — materiāls jāaizpilda lapā 'Sērijas'.", "Jāievada"),
     ]
     nomass = [c for c in ids if (c, "m") not in have]
     items.append((", ".join(nomass), "Masa", f"Nav masas {len(nomass)} paraugiem — blīvumu nevar aprēķināt.",
@@ -518,8 +743,13 @@ def build(force=False):
                    "Papildu mērījumus var pievienot jaunās rindās.", None),
         ("Aizstājvārdi", "Visi nosaukumi, kas failos atšķiras no Parauga ID. Apstrādes kods tos lietos, "
                          "lai sasaistītu Polytec, Instron un Metrum datus.", None),
+        ("Rezultāti", f"{len(kat)} rindas no Katrīnas apkopojuma ('{KAT_XLSX.name}'): ρ, E_D, G_D, η_f1, "
+                      "η_t1, E_DIC, E_S, R_m. Δρ un ΔR_m automātiski salīdzina ar reģistra izmēriem un Instron "
+                      "izejas failiem. Vērtības arī lapā 'Paraugi'. * E_D un G_D pēc ASTM E1876 sendvičiem nav "
+                      "korekti — tikai salīdzināšanai.", None),
         ("Pārbaudes", "Aizdomīgi izmēri, neskaidri nosaukumi un trūkstoši dati — vajag jūsu lēmumu.", None),
         ("Kodi", "Ko nozīmē burti un cipari nosaukumos (E, A, B, X, FF …).", None),
+        ("Avoti", f"Materiālu apraksts un kodi: {MAT_SRC}. Rezultāti: Documents\\RTU\\Bakalaura darbi 2026\\Katrīna MA\\{KAT_XLSX.name}.", None),
         ("", None),
         ("Parauga ID forma", "<dēlis>.<plāksne>-<lokācija>[<papildu cipars>]-<serde, mm>[-<atkārtojums>], "
                              "piem. 2.2-E-5-1, 2.3-B3-10-2, 2.2-A5-5-1 (failos 2.3.B-3-10-2, 2.2-A-5-5-1). Panelim nav atkārtojuma (2.2-E-5); no tā izgrieztās "
