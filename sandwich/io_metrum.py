@@ -27,8 +27,16 @@ def read(path: Path) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+def pure_bending_lvdts(cols: list[str]) -> list[str]:
+    """11 LVDT -> visi (tikai tīrās lieces zona, kā .m failā).
+    31–33 LVDT (16.–18.02) -> vidējā trešdaļa: pārbaudīts, ka LVDT aptver visu laidumu
+    (vidējie 11 dod E_DIC 3–5 % robežās no Excel vērtībām, r² ≥ 0.997)."""
+    n = len(cols)
+    return cols if n <= 13 else cols[n // 3: n - n // 3]
+
+
 def curvature(df: pd.DataFrame, span_mm: float = L2_MM) -> np.ndarray:
-    lv = df[[c for c in df.columns if c.startswith("LVDT")]].to_numpy()
+    lv = df[pure_bending_lvdts([c for c in df.columns if c.startswith("LVDT")])].to_numpy()
     x = np.linspace(0.0, span_mm, lv.shape[1])       # 11 LVDT -> solis 6 mm (kā .m failā)
     coef = np.polyfit(x, lv.T, 2)                      # vektorizēti visām rindām
     return 2.0 * coef[0]

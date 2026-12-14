@@ -19,9 +19,12 @@ sandwich/            Python pakotne
   io_instron.py      Bluehill Results/RawData CSV
   io_metrum.py       Metrum CSV -> izliekums -> EI, E_DIC  (.m skripta Python versija)
   io_polytec.py      FFT spektri -> f0, η (pusjauda), E_D/G_D pēc ASTM E1876
+  io_svd.py          Polytec *.svd (OLE) -> skenēšanas punkti, modas forma, kameras attēls
+  mac.py             MAC un analītiskās modu veidnes (liece B1–B4, vērpe T1–T3, W1)
 scripts/
   01_inventory.py        visu failu klasifikācija -> outputs/inventory*.csv
-  02_static_bending.py   Instron + Metrum -> outputs/static_bending.csv
+  02_static_bending.py   Instron + Metrum -> outputs/static_bending.csv   (papildu mape: E:\Sandwich)
+  03_svd_mac.py          .svd modu formas -> MAC klasifikācija -> outputs/svd_mac.csv (papildu: E:\Polytec\Sandwich)
 matlab/              oriģinālais MATLAB skripts (atsaucei)
 ```
 
@@ -32,5 +35,6 @@ py -3.12 -m venv .venv
 $env:PYTHONIOENCODING = "utf-8"
 # ja dati citā vietā: $env:SANDWICH_DATA_ROOT = "D:\...\Sandwich tests"
 .venv\Scripts\python scripts\01_inventory.py
-.venv\Scripts\python scripts\02_static_bending.py
+.venv\Scripts\python scripts\02_static_bending.py E:\Sandwich
+.venv\Scripts\python scripts\03_svd_mac.py E:\Polytec\Sandwich
 ```

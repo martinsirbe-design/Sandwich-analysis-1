@@ -11,7 +11,7 @@ Scenāriji sakārtoti pēc prioritātes: A ir priekšnoteikums visam pārējam.
 Mērķis — katra skaitļa izcelsmi var izsekot līdz neapstrādātajam failam; Excel kopsavilkumus aizstāj ģenerēta tabula.
 
 1. **Paraugu reģistrs** `specimens.csv` + `aliases.csv` (sk. 1.4. problēmas). Izmēri = 3 mērījumu vidējais, ρ = m/(L·b·t).
-2. **Polytec**: visus FFT spektrus apstrādāt vienādi — f₀, η (pusjauda ar interpolāciju), E_D un G_D pēc ASTM E1876 (`sandwich/io_polytec.py`). Salīdzināt ar `* politek.xlsx` vērtībām → atšķirību tabula.
+2. **Polytec**: formas tipu katram mērījumam noteikt ar MAC no `.svd` (`scripts/03_svd_mac.py`) — nevis pēc faila nosaukuma; visus FFT spektrus apstrādāt vienādi — f₀, η (pusjauda ar interpolāciju), E_D un G_D pēc ASTM E1876 (`sandwich/io_polytec.py`). Salīdzināt ar `* politek.xlsx` vērtībām → atšķirību tabula.
 3. **Instron**: no RawData pārrēķināt E_S vienotā diapazonā (0.1–0.4 Fmax), nevis Bluehill “Automatic”; MOR, enerģija līdz Fmax.
 4. **Metrum**: EI no M–κ (`sandwich/io_metrum.py`, `.m` skripta Python versija) visiem failiem; atrisināt 33-LVDT ģeometriju.
 5. **Gala tabula** `02_processed/specimen_properties.csv`: ρ, E_D, G_D, η_f, η_t, E_S, E_DIC, MOR, f-formas — viena rinda uz paraugu, ar kvalitātes karodziņiem.
@@ -33,7 +33,7 @@ Sendvičiem ar mīkstu serdi bīdes ieguldījums ir būtisks, tāpēc E_S < E_DI
 - Timošenko / sendviča teorija 4-punktu liecei: δ = F·a(3l² − 4a²)/(48·D) + F·a/(2·S),
   kur D — lieces stingums (no Metrum), S — bīdes stingums → **serdes bīdes modulis G_c = S·t_c/(b·d²)**.
 - Salīdzināt G_c ar Polytec G_D (vērpe) un ar serdes biezumu; tas dotu bīdes parametru validāciju, kuras atskaitē trūkst (“Attiecīgajam parametram nav validācijas eksperimenta”).
-- Papildus: modālais E_D satur arī bīdes ietekmi augstākām formām — salīdzināt 1. un 2. lieces formas E (`x` / `xx`), ja tās ir dažādas formas.
+- Papildus: modālā frekvenču attiecība f₂/f₁ (MAC apstiprinātas B1, B2) ir zem Eulera–Bernulli 2.76 (E5: 2.55) — no B1…B4 frekvencēm ar Timošenko sijas modeli var identificēt E un G vienlaikus (neatkarīga G pārbaude).
 
 ## D. Analītisks / FEM sendviča modelis (prioritāte 2)
 
@@ -85,9 +85,10 @@ Faktori: serdes biezums, serdes suga (apse / papele / balsa), līme (standarta /
 
 ## Atvērtie jautājumi pētniekam
 
-1. Ko nozīmē Polytec sufiksi `x / xx / xxx`, `v / vv`, `h` — atkārtojumi vai dažādas formas/virzieni?
-2. 1L10 sērija: vai Polytec mērīts plakņu virzienā (b) — kāpēc E_D = 2.7 GPa?
-3. 16.02 Metrum (33 LVDT): kur novietoti punkti — tikai starp slodzes punktiem vai visā laidumā?
+1. ~~Polytec sufiksi~~ — atbildēts (x = lieces modas, v = vērpe, h = perpendikulārā liece) un pārbaudīts ar MAC (sk. 01, 1.5).
+2. 1L10: kā iegūts E_D = 2.7 GPa? Pārrēķins dod 5.3–5.6 GPa, kas ir ~40 % virs E_DIC. Vai 1L sērija ir cits materiāls/uzbūve?
+3. ~~16.02 Metrum 33 LVDT~~ — atrisināts (LVDT visā laidumā, izmanto vidējo trešdaļu).
 4. P-5-x statiskie testi (Fmax ≈ 10 N): neizdevušies vai cita testa shēma?
 5. Kura `Apkopojums` / `Sandwich-E-calculation` versija ir galīgā?
 6. `2.5-A-5-5-3` — pareizais apzīmējums?
+7. 17.02 `2.2E-2.csv` pret `2.2E-22.csv` — kurš ir derīgais Metrum mērījums?

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -21,13 +22,26 @@ _RESULT_COLS = {
 }
 
 
+def _unexcel_label(s):
+    """Excel pārvērš '2.2E-1' par '2.20E-01' — atjauno sākotnējo apzīmējumu."""
+    if not isinstance(s, str):
+        return s
+    m = re.fullmatch(r'"?(\d)\.(\d)0E-0(\d)"?', s.strip())
+    return f"{m[1]}.{m[2]}E-{m[3]}" if m else s
+
+
 def read_results(path: Path) -> pd.DataFrame:
     """Viena testa sesijas rezultātu tabula; statistikas rindas izmestas."""
     text = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
     start = next(i for i, ln in enumerate(text) if "Specimen label" in ln)
-    body = [text[start]] + text[start + 2:]          # izlaiž vienību rindu
-    df = pd.read_csv(io.StringIO("\n".join(body)), sep=";", dtype=str)
+    sep = ";" if text[start].count(";") >= text[start].count(",") else ","   # Excel pārsaglabāts -> ','
+    header = text[start]
+    if header.startswith("Specimen label"):          # 18.02: nav tukšās 1. kolonnas
+        header = sep + header
+    body = [header] + text[start + 2:]               # izlaiž vienību rindu
+    df = pd.read_csv(io.StringIO("\n".join(body)), sep=sep, dtype=str)
     df = df.rename(columns={df.columns[0]: "row"})
+    df["Specimen label"] = df["Specimen label"].map(_unexcel_label)
     df = df[df["row"].notna() & ~df["row"].isin(_STAT_ROWS)]
     df = df[df["row"].str.strip().str.isdigit()]
     df = df.rename(columns=_RESULT_COLS)
