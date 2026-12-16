@@ -11,3 +11,6 @@ data/
 # paraugu reģistrs tiek versionēts
 !registry/*.xlsx
 registry/*.bak.xlsx
+
+# atskaites rokas tabulas
+!report/data/

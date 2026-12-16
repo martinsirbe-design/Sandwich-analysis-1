@@ -1,0 +1,20 @@
+id,area,issue,status
+1,Metrum,"16.–18.02 faili ar 31–33 LVDT dod nefizikālu EI",Atrisināts
+2,Polytec,"Sufiksu x/xx/v/h nozīme nepārbaudīta",Atrisināts
+3,Instron,"17.–18.02 rezultāti pārsaglabāti Excel (nosaukumi 2.20E-01)",Atrisināts
+4,Dati,"17.–18.02 Instron/Metrum tikai E:\ diskā, nav OneDrive",Jālabo
+5,Polytec,"07.01 un A/B paneļiem sufiksi neatbilst formai (jāņem no MAC)",Jāņem vērā
+6,Polytec,"E_D pēc ASTM E1876 sendvičiem nav korekts",Jāpārstrādā metodika
+7,Polytec,"1L10 E_D = 2.7 GPa ievadīts kā skaitlis, nav reproducējams",Jāpārbauda
+8,Instron,"Nosaukumi: 1.3-10-x-3, 2.3B-3-10-1, 2.5-A-5-5-3, tukšs, 2.2-7.5-1",Atrisināts
+9,Instron,"31.03: P-7.5-2 divreiz, P-5-1 t = 16.82 mm (labots), P-5-2 E = 90 GPa",Jāpārbauda
+10,Instron,"P-5-x Fmax ≈ 10 N: 4× vājākas par P-7.5 — iespējams, zāģētas šķērsām linu šķiedrām",Jāpārbauda
+11,Excel,"E-calculation 24.03 P sērijā kopēšanas kļūda (vienādas vērtības)",Jālabo
+12,Excel,"Vairākas kopsavilkumu versijas; #REF! kļūdas",Jāizlemj
+13,Metrum,"17.02 2.2E-2: divi CSV (2.2E-22 ir tukšs), E_DIC 15.7 GPa (r² 0.96)",Jāpārbauda
+14,Polytec,"vv/vvv vērpes formas: MAC vājš (3–5 punkti pa platumu)",Ierobežojums
+15,Polytec,"Pilnie .svd spektri (ManyStreamsData) vēl nav atšifrēti",Atvērts
+16,Mapes,"Dublēta 07.01 mape, pagaidu faili, pārrakstīšanās kļūdas nosaukumos",Jālabo
+17,Instron,"Nepareizi b, t Instron failos: P3 (b = 91), 1.3-X-10-1 (23 × 15 mm); R_m un E pārrēķināti no reģistra",Atrisināts
+18,Excel,"E-calculation: visām SW un P sijām E rēķināts ar cita parauga b, h (36.55 × 13.32 mm); balsas E_S 5.6 → 11.9 GPa",Jālabo
+19,Instron,"16.02. SW un P: statiskais E 13–19 GPa, dinamiskais ≈ 9–11 GPa; jāpārbauda balstu attālums",Jāpārbauda
