@@ -38,6 +38,12 @@ def load_registry() -> dict[str, tuple[str, float | None, float | None]]:
 
 
 REG = load_registry()
+EXCLUDED = r"^UK-L"     # izcelsme nav droši zināma — nelieto analīzē (reģistrā "izslēgts no analīzes")
+
+
+def read_mac() -> pd.DataFrame:
+    df = pd.read_csv(OUTPUT_DIR / "svd_mac.csv")
+    return df[~df["specimen"].astype(str).str.contains(EXCLUDED)]
 
 
 def series_of(spec: str, session: str | None = None) -> tuple[str, str]:
@@ -74,7 +80,7 @@ def static_table() -> pd.DataFrame:
 
 
 def mac_tables() -> tuple[pd.DataFrame, pd.DataFrame]:
-    df = pd.read_csv(OUTPUT_DIR / "svd_mac.csv")
+    df = read_mac()
     d = df[df["best"].notna() & df["expected"].notna()].copy()
     d["group"] = np.where(d["file"].str.contains("07.01.2026|torx", regex=True), "07.01 / A-B paneļi",
                           "2026. g. sijas")
@@ -100,7 +106,7 @@ def mac_tables() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 def freq_ratio() -> pd.DataFrame:
     """f2/f1 no MAC apstiprinātām B1 un B2 formām (MAC ≥ 0.8)."""
-    df = pd.read_csv(OUTPUT_DIR / "svd_mac.csv")
+    df = read_mac()
     d = df[df["best"].isin(["B1", "B2"]) & (df["MAC_best"] >= 0.8)
            & ~df["file"].str.contains("07.01.2026|torx|balsa", regex=True)].copy()
     d["folder"] = d["file"].str.replace("\\", "/", regex=False).str.rsplit("/", n=1).str[0]
@@ -120,7 +126,7 @@ def freq_ratio() -> pd.DataFrame:
 
 def coverage(static: pd.DataFrame) -> pd.DataFrame:
     inv = pd.read_csv(OUTPUT_DIR / "inventory.csv")
-    mac = pd.read_csv(OUTPUT_DIR / "svd_mac.csv")
+    mac = read_mac()
     pol = mac[mac["specimen"].notna()].copy()
     pol["specimen"] = [naming.canonical_id(f"1L10-{s}" if str(f).split("06.03.2026")[1:] and len(str(s)) == 1 else s)[0]
                        for s, f in zip(pol["specimen"], pol["file"])]

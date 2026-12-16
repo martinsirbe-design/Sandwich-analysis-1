@@ -56,5 +56,6 @@ reģistra izmēriem un Instron izejas failiem; sijas nosaukums tiek pārbaudīts
 
 **Reģistrā ir lietotāja ievadīti dati — to papildina uz vietas, nevis pārbūvē** (`05_registry.py --force` tos zaudētu;
 kopija tiek saglabāta). Slāņu modelis (`scripts/06_registry_update_20261216.py`): saplākšņa slānis 1.4 mm, līmes papīrs
-0.2 mm, presējot visi slāņi deformējas proporcionāli, k = t izmērītais / t nominālais. P-5, P-7.5 un UK-L materiāli
+0.2 mm, presējot visi slāņi deformējas proporcionāli, k = t izmērītais / t nominālais. P-5 un P-7.5 materiāli
 (`scripts/07_registry_update_20261216b.py`) ir no Y. Veselova bakalaura darba.
+**UK-L sērija ir izslēgta no analīzes** (izcelsme nav droši zināma; `scripts/09_registry_exclude_ukl.py`).
