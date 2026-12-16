@@ -61,3 +61,9 @@ kopija tiek saglabāta). Slāņu modelis (`scripts/06_registry_update_20261216.p
 Statiskā liece: 180 mm laidums, 16.02.2026 (SW, P, M) un 2.2-E-10-1/-2 150 mm (`sandwich/config.py`), slodzes punkti trešdaļās;
 rezultāti reģistra lapās „Statika” un „Statika pa sērijām” (`scripts/10_registry_static.py`). P-5/P-7.5 ir indikatīvas.
 **UK-L sērija ir izslēgta no analīzes** (izcelsme nav droši zināma; `scripts/09_registry_exclude_ukl.py`).
+
+## Ansys modelis
+
+`ansys/sandwich_4pt.inp` — 2D APDL modelis (4-punktu liece un pašfrekvences, vaļējas vai salīmētas serdes kubiņu šuves).
+Viena sija: Ansys Mechanical APDL → File → Read Input from…; visas sērijas: `python ansys/run_ansys.py` (vajadzīga licence, RTU VPN).
+Rezultāti nonāk `report/data/ansys/`; skaidrojums pa soļiem ir atskaitē (`python scripts/08_build_report.py`).

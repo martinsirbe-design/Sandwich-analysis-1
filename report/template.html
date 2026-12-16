@@ -41,6 +41,16 @@
   .sw-steps { margin: 0; padding-left: 1.3em; line-height: 1.55; }
   .sw-steps li { margin-bottom: var(--cds-gap-sm); }
   .sw-steps b { font-weight: var(--cds-font-weight-medium); }
+  .sw-fig { margin: 0; }
+  .sw-fig img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--color-border-line); border-radius: 4px; }
+  .sw-fig figcaption { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; margin-top: var(--cds-gap-sm); }
+  .sw-code details { border-top: 1px solid var(--color-border-line); padding: 10px 0; }
+  .sw-code summary { cursor: pointer; line-height: 1.5; }
+  .sw-code summary b { font-weight: var(--cds-font-weight-medium); }
+  .sw-code summary span { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 85ch; }
+  .sw-code pre { overflow: auto; max-height: 420px; background: var(--plane); border-radius: 4px; padding: var(--cds-pad-md); font: 12.5px/1.5 Consolas, monospace; margin: 10px 0 0; }
+  .sw-code pre i { color: var(--color-ok); font-style: normal; }
+  .sw-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-xs); }
   .sw-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
 </style>
 
@@ -152,6 +162,59 @@
   <div class="sw-note" id="sw-astm" data-read lang="lv">
     <b>Dinamiskais modulis.</b> ASTM E1876 aprēķins pieņem viendabīgu siju bez bīdes deformācijas. Sendvičpaneļiem tas nav korekts, tāpēc šajā pārskatā Polytec E_D netiek salīdzināts ar statiskajiem moduļiem. Rādītas tikai modu frekvences un formas, kas ir no modeļa neatkarīgi mērījumi.
   </div>
+
+  <section class="sw-card" id="sw-ansys">
+    <h2 class="sw-h2">Ansys modelis: vājā vieta ir vaļējās kubiņu šuves</h2>
+    <p class="sw-sub" style="max-width:85ch">Serdes kubiņi ir tikai salikti blakus. Šuvē serde bīdi nepārnes, tāpēc tā jāpārnes segumam, un bīdes spriegums 90° finierī tur pieaug 1.3–2 reizes. Fotogrāfijās plaisas iet tieši pa šīm vietām. Sijas stingumu šuves gandrīz nemaina (zem 1 %), tāpēc no E vai frekvencēm tās nevar pamanīt.</p>
+    <svg viewBox="0 0 860 170" role="img" aria-label="Modeļa shēma: sija uz diviem balstiem, divas slodzes trešdaļās, serdes šuves ik pēc 40 mm" style="width:100%;height:auto;font:13px var(--font-anthropic-sans)">
+      <g style="stroke:var(--color-fg-muted)"><rect x="60" y="62" width="740" height="10" fill="var(--s4)"/><rect x="60" y="72" width="740" height="10" fill="var(--s2)"/><rect x="60" y="82" width="740" height="32" fill="var(--color-panel)"/><rect x="60" y="114" width="740" height="10" fill="var(--s2)"/><rect x="60" y="124" width="740" height="10" fill="var(--s4)"/></g>
+      <path d="M174 82v32M302 82v32M430 82v32M558 82v32M686 82v32" style="stroke:var(--color-bad);stroke-width:3"/>
+      <g style="fill:var(--color-fg)"><path d="M142 135l-9 15h18zM718 135l-9 15h18zM334 61l-6-12h12zM526 61l-6-12h12z"/><path d="M334 50V26M526 50V26" style="stroke:var(--color-fg);stroke-width:2"/><text x="334" y="18" text-anchor="middle">F/2</text><text x="526" y="18" text-anchor="middle">F/2</text><text x="430" y="166" text-anchor="middle">L = 180 vai 150 mm, slodzes trešdaļās</text></g>
+      <path d="M142 152H310M550 152H718" style="stroke:var(--color-fg-muted)"/>
+    </svg>
+    <ul class="sw-legend" style="margin-top:8px"><li><i class="sw-sw" style="background:var(--s4)"></i>bērza finieris 0°</li><li><i class="sw-sw" style="background:var(--s2)"></i>bērza finieris 90°</li><li><i class="sw-sw" style="border:1px solid var(--color-fg-muted)"></i>serde, šķiedras biezuma virzienā</li><li><i class="sw-sw" style="background:var(--color-bad)"></i>vaļēja šuve starp kubiņiem</li></ul>
+
+    <h3 class="sw-h3">Bīde 90° finierī starp slodzi un balstu</h3>
+    <p class="sw-sub">Apse 10 mm, F = 1000 N, finiera viduslīnija; x ir attālums no sijas vidus. Vidējā sabrukuma slodze šai sērijai ir ap 2.2 kN, tātad spriegums tad ir attiecīgi lielāks.</p>
+    <ul class="sw-legend"><li><i class="sw-sw" data-fam="1"></i>kubiņi tikai blakus (kā sijās)</li><li><i class="sw-sw" data-fam="0"></i>kubiņi salīmēti savā starpā</li></ul>
+    <div class="sw-chart" data-draw="ansys_path"></div>
+
+    <div class="sw-grid2" style="margin-top:20px">
+      <figure class="sw-fig"><img data-img="bide" alt="Ansys bīdes spriegumu karte starp divām šuvēm"><figcaption>Bīdes spriegums τ<sub>xy</sub>, MPa, pie F = 1000 N (deformācijas palielinātas 10×). Pelēks: virs skalas. Abu šuvju galos, 90° finierī, spriegums ir vislielākais.</figcaption></figure>
+      <figure class="sw-fig"><img data-img="slani" alt="Ansys galīgo elementu tīkls ar slāņiem"><figcaption>Elementu tīkls. Gaišzils: finieris 0°, sarkans: finieris 90°, violets: līmes papīrs, zils: serde.</figcaption></figure>
+    </div>
+
+    <h3 class="sw-h3">Modelis pret mērījumiem</h3>
+    <p class="sw-sub" style="max-width:85ch">Konstantes ņemtas no kataloga un literatūras, nevis pielāgotas mērījumiem. Vairumā sēriju starpība ir līdz aptuveni 10 %. Izņēmumi: FF (modelis par mīkstu 12–23 %, iemesls vēl nav zināms) un 5 mm apses E_S (−14 %). τ₉₀ ir lielākais bīdes spriegums 90° finiera viduslīnijā pie vidējās sabrukuma slodzes.</p>
+    <div class="sw-tablewrap"><table class="sw-table">
+      <thead><tr><th>Sērija</th><th class="sw-c">E_S, GPa<br>modelis / mērīts</th><th class="sw-c">E_DIC, GPa<br>modelis / mērīts</th><th class="sw-c">f₁, Hz<br>modelis / mērīts</th><th class="sw-c">f₂, Hz<br>modelis / mērīts</th><th class="sw-c">τ₉₀, MPa<br>blakus / salīmēti</th></tr></thead>
+      <tbody data-draw="ansys_table"></tbody>
+    </table></div>
+
+    <h3 class="sw-h3">Materiālu konstantes</h3>
+    <div class="sw-tablewrap"><table class="sw-table">
+      <thead><tr><th>Materiāls</th><th>Vērtības modelī</th><th>Avots</th></tr></thead>
+      <tbody>
+        <tr><td>Bērza finieris</td><td>E<sub>L</sub> = 18 GPa</td><td>RigaWood Plywood Handbook, 4.9. un 4.10. tabula (pārrēķināts uz vienu kārtu)</td></tr>
+        <tr><td>Bērza finieris, pārējie virzieni</td><td>E<sub>T</sub> 0.050, E<sub>R</sub> 0.078, G<sub>LR</sub> 0.074, G<sub>RT</sub> 0.017 no E<sub>L</sub></td><td>Wood Handbook (USDA), 5. nodaļa, elastības attiecības: Birch, yellow</td></tr>
+        <tr><td>Hibrīdapse un papele</td><td>E<sub>L</sub> = 10 GPa; E<sub>R</sub> 0.083, E<sub>T</sub> 0.047, G<sub>LR</sub> 0.076, G<sub>LT</sub> 0.052</td><td>E<sub>L</sub>: Latvijas pētījums par mīkstajiem lapkokiem (2009), 10.05 GPa; attiecības: Cottonwood, eastern. Papelei E<sub>L</sub> pieņemts kā apsei</td></tr>
+        <tr><td>Balsa</td><td>E<sub>L</sub> = 3.4 GPa; E<sub>R</sub> 0.046, E<sub>T</sub> 0.015, G<sub>LR</sub> 0.054, G<sub>LT</sub> 0.037</td><td>E<sub>L</sub> pieņemts; attiecības: Wood Handbook, Balsa</td></tr>
+        <tr><td>Līmes papīrs</td><td>E = 3 GPa, izotrops</td><td>Pieņemts; jāprecizē, īpaši FF sērijai</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sw-h3">APDL kods pa soļiem</h3>
+    <p class="sw-sub" style="max-width:85ch">Fails <code>ansys/sandwich_4pt.inp</code>. Ansys Mechanical APDL: File → Read Input from… → izvēlieties failu; bez izmaiņām tas aprēķina 10 mm apses siju. Citu siju iegūst, mainot vērtības 1. solī. Visas sērijas palaiž <code>python ansys/run_ansys.py</code>.</p>
+    <div class="sw-code" data-draw="apdl"></div>
+
+    <h3 class="sw-h3">Ko modelis neietver</h3>
+    <ul class="sw-steps">
+      <li>Analīze ir lineāra: plaisas rašanos un izplatīšanos tā nerēķina.</li>
+      <li>Šuves ir pilnīgi vaļējas. Spiedes pusē kubiņi īstenībā var saskarties, tāpēc sprieguma pieaugums var būt mazāks.</li>
+      <li>Pašā šuves galā spriegums matemātiski ir bezgalīgs, tāpēc salīdzināta finiera viduslīnija. Tur rezultāts no tīkla mainās tikai par 2 %.</li>
+      <li>Šuvju vieta pieņemta: viena sijas vidū, pārējās ik pēc 40 mm (balsai 50 mm). Nobīde par 10–20 mm τ₉₀ maina par 1 %.</li>
+    </ul>
+  </section>
 
   <section class="sw-card" id="sw-issues" data-embeddable>
     <h2 class="sw-h2">Datu kvalitātes saraksts</h2>
@@ -488,6 +551,76 @@
         tr.append(td);
       });
       return tr;
+    }));
+  });
+</script>
+
+<script>
+  // Ansys sadaļa
+  document.querySelectorAll('img[data-img]').forEach((i) => { i.src = dash._d.ansys_img[i.dataset.img]; });
+
+  dash.draw('ansys_path', (el) => {
+    const rows = dash.data('path').data.map((r) => ({ x: +r.x, b: +r.blakus, s: +r.salimeti }));
+    const W = el.clientWidth, H = 260, m = { t: 10, r: 14, b: 42, l: 46 };
+    el.replaceChildren();
+    const tip = SW.tip(el);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Bīdes spriegums 90° finierī gar siju: ar vaļējām šuvēm maksimums pie šuvēm');
+    const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.x)).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.b, r.s)) * 1.1]).range([H - m.b, m.t]).nice();
+    svg.append('g').attr('class', 'sw-gridline').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickSize(-(H - m.t - m.b)));
+    svg.append('g').attr('class', 'sw-gridline').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)));
+    svg.append('text').attr('class', 'sw-axis-label').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('x, mm');
+    svg.append('text').attr('class', 'sw-axis-label').attr('transform', `translate(12,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('τ, MPa');
+    [40, 80].forEach((j) => {
+      svg.append('line').attr('x1', x(j)).attr('x2', x(j)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4');
+      svg.append('text').attr('class', 'sw-axis-label').attr('x', x(j) + 6).attr('y', H - m.b - 8).text('šuve');
+    });
+    [['s', 0], ['b', 1]].forEach(([k, c]) => svg.append('path').datum(rows).attr('fill', 'none').style('stroke', SW.color(c)).style('stroke-width', 2)
+      .attr('d', d3.line().x((r) => x(r.x)).y((r) => y(r[k]))));
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const v = x.invert(d3.pointer(ev)[0]), r = d3.least(rows, (q) => Math.abs(q.x - v));
+        tip.show(ev, [[`x = ${SW.fmt(r.x, 1)} mm`], ['blakus', SW.fmt(r.b) + ' MPa'], ['salīmēti', SW.fmt(r.s) + ' MPa']]);
+      }).on('pointerleave', () => tip.hide());
+  });
+
+  dash.draw('ansys_table', (tb) => {
+    const names = { '2.x-5': 'Apse 5 mm', '2.x-7.5': 'Apse 7.5 mm', '2.x-10': 'Apse 10 mm', '1.x-X-10': 'Apse 10 mm · šķidrā līme (X)', '1.x-FF-10': 'Apse 10 mm · 3× līmes papīrs (FF)', SW: 'Balsa 6 mm (SW)', 'P-A': 'Papele 7 mm (P)' };
+    const all = dash.data('ansys_summary').data;
+    tb.replaceChildren(...all.filter((r) => +r.glued === 0).map((r) => {
+      const g = all.find((q) => q.series === r.series && +q.glued === 1), tr = document.createElement('tr');
+      const pair = (a, b, d) => `${SW.fmt(+a, d)} / ${b === '' ? '—' : SW.fmt(+b, d)}`;
+      [names[r.series], pair(r.ES, r.ES_mer, 1), pair(r.EDIC, r.EDIC_mer, 1), pair(r.f1, r.f1_mer, 0), pair(r.f2, r.f2_mer, 0), pair(r.T90, g.T90, 1)].forEach((v, i) => {
+        const td = document.createElement('td'); td.textContent = v; if (i) td.className = 'sw-c'; tr.append(td);
+      });
+      return tr;
+    }));
+  });
+
+  dash.draw('apdl', (el) => {
+    const info = {
+      0: ['Sākums', 'Iztīra iepriekšējo modeli un nosaka nosaukumu. Galvenē ir vienības un palaišanas norādes.'],
+      1: ['Dati', 'Visi skaitļi, ko var mainīt: izmēri, slāņu biezumi, kubiņa garums, laidums, moduļi. GLUED nosaka, vai kubiņi ir salīmēti. Beigās aprēķina presēšanas koeficientu k = t / t nom.'],
+      2: ['Materiāli', 'Katram slānim savs materiāls. Koksnei ir trīs virzieni (L, R, T), tāpēc 0° un 90° finierim atšķiras, kurš modulis darbojas gar siju. 90° finierī Gxy ir rites bīdes modulis G_RT, vismazākais no visiem.'],
+      3: ['Ģeometrija un 4. solis: tīkls', 'Savāc visas x robežas (balsti, slodzes, šuves), sakārto tās un katram slānim izveido taisnstūrus. Katru uzreiz sadala elementos: finierī 4 elementi biezumā.'],
+      5: ['Kubiņu šuves', 'Svarīgākais solis. NUMMRG savieno visus sakrītošos mezglus. Ja GLUED = 0, serdes mezgli šuvēs iepriekš tiek izņemti no izvēles un paliek atsevišķi, tāpēc šuve var atvērties.'],
+      6: ['4-punktu liece', 'Balsti apakšā pie ±L/2, divas slodzes F/2 augšā pie ±L/6. Analīze ir lineāra, tāpēc rēķina ar F = 1000 N un rezultātus mēro.'],
+      7: ['Rezultāti', 'E_S no izlieces sijas vidū, E_DIC no liekuma starp slodzēm (kā Metrum), normālspriegums 0° finierī un bīde 90° finierī. Saglabā CSV failus un attēlus.'],
+      8: ['Pašfrekvences', 'Tā pati sija bez balstiem un slodzēm, kā Polytec testos. f₁ un f₂ ietver arī bīdi, ko vienkāršā ASTM E1876 formula neņem vērā.'],
+    };
+    const paint = (pre, code) => code.split('\n').forEach((l) => {
+      const k = l.indexOf('!');
+      pre.append(k < 0 ? l : l.slice(0, k));
+      if (k >= 0) { const i = document.createElement('i'); i.textContent = l.slice(k); pre.append(i); }
+      pre.append('\n');
+    });
+    el.replaceChildren(...dash._d.apdl.map((s) => {
+      const d = document.createElement('details'), h = document.createElement('summary'), b = document.createElement('b'), t = document.createElement('span'), pre = document.createElement('pre');
+      b.textContent = `${s.n === '0' ? '' : s.n + '. '}${info[s.n][0]}`; t.textContent = info[s.n][1];
+      h.append(b, t); paint(pre, s.code); d.append(h, pre);
+      if (s.n === '5') d.open = true;
+      return d;
     }));
   });
 </script>

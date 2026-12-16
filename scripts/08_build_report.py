@@ -2,7 +2,9 @@
 
 report/template.html + report/data/*.csv + outputs/report/*.csv (no 04_report_data.py) + d3 (report/vendor).
 """
+import base64
 import json
+import re
 from pathlib import Path
 
 import openpyxl
@@ -64,6 +66,14 @@ def main() -> None:
                       for r in ws.iter_rows(min_row=2, values_only=True) if r[1]]}
     for n in ("mac_summary", "freq_ratio", "coverage", "static_summary"):
         data[n] = rows(OUT / f"{n}.csv")
+    ans = SRC / "data" / "ansys"                      # ansys/run_ansys.py rezultāti
+    for n in ("ansys_summary", "ansys_checks", "path"):
+        data[n] = rows(ans / f"{n}.csv")
+    data["ansys_img"] = {f.stem: "data:image/png;base64," + base64.b64encode(f.read_bytes()).decode() for f in ans.glob("*.png")}
+    code = (ROOT / "ansys" / "sandwich_4pt.inp").read_text(encoding="ascii")
+    parts = re.split(r"(?m)^! -{60,}\n! (\d)\. (.+)\n((?:!    .*\n)*)! -{60,}\n", code)
+    data["apdl"] = [{"n": "0", "code": parts[0].strip()}] + [
+        {"n": parts[i], "code": f"! {parts[i + 1]}\n{parts[i + 2]}{parts[i + 3]}".strip()} for i in range(1, len(parts), 4)]
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     body = (SRC / "template.html").read_text(encoding="utf-8")
     d3 = (SRC / "vendor" / "d3.v7.min.js").read_text(encoding="utf-8")

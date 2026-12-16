@@ -1,0 +1,310 @@
+! =====================================================================
+!  SENDVICPANELA SIJA: 4-punktu liece un brivas svarstibas (2D, APDL)
+! ---------------------------------------------------------------------
+!  Vienibas: mm, N, MPa, t (tonnas), s  ->  blivums t/mm^3, frekvence Hz
+!  x = sijas garums (0 = vidus), y = biezums, z = platums b (plakans spriegums)
+!
+!  Palaisana bez parametriem  : reke sija "apse 10 mm" ar valejam suvem.
+!     ANSYS GUI: File > Read Input from... > sandwich_4pt.inp
+!  Palaisana visam serijam    : python ansys/run_ansys.py
+!     (tas pirms si faila izveido params.inp ar citam vertibam)
+!
+!  SOLI: 1 dati | 2 materiali | 3 geometrija | 4 tikls | 5 kubinu suves
+!        6 4-punktu liece | 7 rezultati | 8 pasfrekvences
+! =====================================================================
+FINISH
+/CLEAR,NOSTART
+/TITLE, Sendvicpanela sija: 4-punktu liece
+/NOPR
+
+! ---------------------------------------------------------------------
+! 1. DATI  (nokluseti: serija 2.x-10, apse 10 mm)
+! ---------------------------------------------------------------------
+*DIM,SNAME,STRING,32
+SNAME(1) = '2.x-10'
+LTOT  = 231.3      ! sijas garums
+BW    = 36.7       ! platums b
+TT    = 16.13      ! izmeritais biezums t
+LS    = 180        ! attalums starp balstiem (slodze tresdalas)
+HV    = 1.4        ! finiera biezums pirms presesanas
+HP1   = 0.2        ! limes papirs starp 0 un 90 gradu finieri
+HP2   = 0.2        ! limes papirs starp finieri un serdi
+HC    = 10         ! serdes biezums pirms presesanas
+CUBE  = 40         ! serdes kubina garums gar siju
+JOFF  = 0          ! suvju nobide (0 = viena suve tiesi sijas vidu)
+GLUED = 0          ! 0 = kubini tikai blakus, 1 = kubini salimeti
+FTOT  = 1000       ! kopeja slodze F, N (lineara analize - rezultatus mero)
+RHO   = 512e-12    ! videjais blivums, t/mm^3
+E0    = 18000      ! berza finieris gar skiedru (RigaWood rokasgramata)
+ECL   = 10000      ! serde gar skiedru (hibridapse)
+! serdes attiecibas: ER/EL, ET/EL, GLR/EL, GLT/EL (Wood Handbook, Cottonwood)
+RR    = 0.083
+RT    = 0.047
+RGR   = 0.076
+RGT   = 0.052
+ES    = 0.35       ! galigo elementu izmers, mm
+PLOTS = 1          ! 1 = saglabat attelus PNG
+
+/INPUT,params,inp,,,0      ! ja fails ir, vertibas augstak tiek aizstatas
+
+! Presesana: visi slani samazinati ar vienu koeficientu k
+TNOM = 4*HV + 2*HP1 + 2*HP2 + HC
+KK   = TT/TNOM
+
+! ---------------------------------------------------------------------
+! 2. MATERIALI  (x = gar siju, y = caur biezumu)
+! ---------------------------------------------------------------------
+/PREP7
+ET,1,PLANE183          ! 8 mezglu plakans elements
+KEYOPT,1,3,3           ! plakans spriegums ar biezumu
+R,1,BW
+
+! 1: berza finieris 0 gradi: skiedra gar x (L=x, R=y)
+MP,EX,1,E0
+MP,EY,1,0.078*E0
+MP,EZ,1,0.050*E0
+MP,GXY,1,0.074*E0
+MP,PRXY,1,0.43
+MP,PRYZ,1,0.3
+MP,PRXZ,1,0.43
+! 2: limes papirs (pienemts izotrops)
+MP,EX,2,3000
+MP,PRXY,2,0.35
+! 3: berza finieris 90 gradi: skiedra gar z (T=x, R=y), Gxy = rites bide GRT
+MP,EX,3,0.050*E0
+MP,EY,3,0.078*E0
+MP,EZ,3,E0
+MP,GXY,3,0.017*E0
+MP,PRXY,3,0.4
+MP,PRYZ,3,0.03
+MP,PRXZ,3,0.02
+! 4: serde: skiedra gar y (L=y); x virziena R un T videjais
+MP,EX,4,(RR+RT)/2*ECL
+MP,EY,4,ECL
+MP,EZ,4,(RR+RT)/2*ECL
+MP,GXY,4,(RGR+RGT)/2*ECL
+MP,PRXY,4,0.02
+MP,PRYZ,4,0.35
+MP,PRXZ,4,0.4
+*DO,I,1,4
+  MP,DENS,I,RHO        ! sijas videjais blivums visos slanos
+*ENDDO
+
+! ---------------------------------------------------------------------
+! 3. GEOMETRIJA: kolonnas (x) reiz slani (y)
+! ---------------------------------------------------------------------
+! 3.1. x robezas: gali, balsti, slodzes punkti, vidus, kubinu suves
+*DIM,XB,ARRAY,60
+*DIM,XJ,ARRAY,40
+XB(1) = -LTOT/2
+XB(2) = -LS/2
+XB(3) = -LS/6
+XB(4) = 0
+XB(5) = LS/6
+XB(6) = LS/2
+XB(7) = LTOT/2
+NB = 7
+NJ = 0
+*DO,I,-10,10
+  XX = I*CUBE + JOFF
+  *IF,ABS(XX),LT,LTOT/2-1,THEN
+    NJ = NJ+1
+    XJ(NJ) = XX
+    DUP = 0
+    *DO,J,1,NB
+      *IF,ABS(XB(J)-XX),LT,0.01,THEN
+        DUP = 1
+      *ENDIF
+    *ENDDO
+    *IF,DUP,EQ,0,THEN
+      NB = NB+1
+      XB(NB) = XX
+    *ENDIF
+  *ENDIF
+*ENDDO
+*DO,I,1,NB-1                ! sakarto augosa seciba
+  *DO,J,1,NB-I
+    *IF,XB(J),GT,XB(J+1),THEN
+      TMP = XB(J)
+      XB(J) = XB(J+1)
+      XB(J+1) = TMP
+    *ENDIF
+  *ENDDO
+*ENDDO
+
+! 3.2. slani no apaksas uz augsu: biezums, materials, elementu skaits
+*DIM,HL,ARRAY,9
+*DIM,ML,ARRAY,9
+*DIM,NL,ARRAY,9
+HL(1) = HV,HP1,HV,HP2,HC,HP2,HV,HP1,HV
+ML(1) = 1,2,3,2,4,2,3,2,1
+NV = NINT(HV*KK/ES/2)*2        ! para skaits, lai viduslinija butu mezgli
+NL(1) = NV,2,NV,2,NINT(HC*KK/ES/2)*2,2,NV,2,NV
+
+! 3.3. taisnsturi + 4. TIKLS (katrs taisnsturis uzreiz sadalits elementos)
+Y0 = -TT/2
+*DO,K,1,9
+  *IF,HL(K),GT,0,THEN
+    Y1 = Y0 + HL(K)*KK
+    *DO,I,1,NB-1
+      ASEL,NONE
+      LSEL,NONE
+      BLC4,XB(I),Y0,XB(I+1)-XB(I),Y1-Y0
+      LSLA,S
+      LSEL,R,TAN1,Y          ! horizontalas linijas
+      LESIZE,ALL,,,NINT((XB(I+1)-XB(I))/ES)+1
+      LSLA,S
+      LSEL,U,TAN1,Y          ! vertikalas linijas
+      LESIZE,ALL,,,NL(K)
+      MAT,ML(K)
+      REAL,1
+      TYPE,1
+      MSHKEY,1
+      AMESH,ALL
+    *ENDDO
+    Y0 = Y1
+  *ENDIF
+*ENDDO
+ALLSEL
+
+! ---------------------------------------------------------------------
+! 5. KUBINU SUVES: visi sakritosie mezgli tiek savienoti,
+!    bet, ja GLUED=0, serdes suvju mezgli paliek atseviski (vala suve)
+! ---------------------------------------------------------------------
+HC2 = HC*KK/2
+*IF,GLUED,EQ,0,THEN
+  NSEL,NONE
+  *DO,J,1,NJ
+    NSEL,A,LOC,X,XJ(J)-0.001,XJ(J)+0.001
+  *ENDDO
+  NSEL,R,LOC,Y,-HC2+0.001,HC2-0.001
+  NSEL,INVE
+*ENDIF
+NUMMRG,NODE,1e-4
+ALLSEL
+
+! ---------------------------------------------------------------------
+! 6. 4-PUNKTU LIECE
+! ---------------------------------------------------------------------
+NBL = NODE(-LS/2,-TT/2,0)
+NBR = NODE( LS/2,-TT/2,0)
+NTL = NODE(-LS/6, TT/2,0)
+NTR = NODE( LS/6, TT/2,0)
+NMID = NODE(0,-TT/2,0)
+FINISH
+/SOLU
+ANTYPE,STATIC
+D,NBL,UY,0
+D,NBR,UY,0
+D,NMID,UX,0
+F,NTL,FY,-FTOT/2
+F,NTR,FY,-FTOT/2
+SOLVE
+FINISH
+
+! ---------------------------------------------------------------------
+! 7. REZULTATI
+! ---------------------------------------------------------------------
+/POST1
+SET,LAST
+! 7.1. E no izlieces sijas vidu (liece + bide) -> salidzinat ar E_S
+DMID = ABS(UY(NMID))
+E_S  = 23*FTOT*LS**3/(108*BW*TT**3*DMID)
+! 7.2. E no liekuma starp slodzes punktiem (tira liece) -> E_DIC
+XA   = 0.8*LS/6
+NA   = NODE(-XA,-TT/2,0)
+NC   = NODE( XA,-TT/2,0)
+XAR  = (NX(NC)-NX(NA))/2
+CURV = 2*ABS(UY(NMID)-(UY(NA)+UY(NC))/2)/XAR**2
+E_D  = 12*(FTOT*LS/6)/CURV/(BW*TT**3)
+! 7.3. normalspriegums arejas 0 gradu kartas apaksa, starp slodzem
+NSEL,S,LOC,Y,-TT/2
+NSEL,R,LOC,X,-0.8*LS/6,0.8*LS/6
+NSORT,S,X,0,0
+*GET,SX0,SORT,,MAX
+! 7.4. bide 90 gradu finiera viduslinija (laiduma bides dalas, >5 mm no veltniem)
+Y90 = -TT/2 + (HV+HP1+HV/2)*KK
+ESEL,S,MAT,,3
+NSLE,S,CORNER               ! spriegumi ir tikai elementu sturu mezglos
+NSEL,R,LOC,Y,Y90-0.001,Y90+0.001
+NSEL,R,LOC,X,LS/6+5,LS/2-5
+NSORT,S,XY,0,1
+*GET,T90A,SORT,,MAX
+*GET,T90B,SORT,,MIN
+T90 = MAX(ABS(T90A),ABS(T90B))
+! 7.5. bide pa visu 90 gradu viduslinijas celu -> fails grafikam
+*GET,NCT,NODE,,COUNT
+ALLSEL
+*CFOPEN,path,csv
+*VWRITE
+('x_mm,tau90_MPa')
+NPT = 120
+*DO,I,0,NPT
+  XX = LS/6+5 + I*(LS/3-10)/NPT
+  ESEL,S,MAT,,3
+  NSLE,S,CORNER
+  NSEL,R,LOC,Y,Y90-0.001,Y90+0.001
+  N1 = NODE(XX,Y90,0)
+  *GET,TX,NODE,N1,S,XY
+  XN = NX(N1)
+  *VWRITE,XN,TX
+(F9.3,',',F9.4)
+*ENDDO
+*CFCLOS
+ALLSEL
+
+*IF,PLOTS,EQ,1,THEN
+  /RGB,INDEX,100,100,100,0
+  /RGB,INDEX,0,0,0,15
+  /GFILE,1000
+  /PLOPTS,DATE,0
+  /PLOPTS,LOGO,0
+  /PLOPTS,TITLE,0
+  /SHOW,PNG
+  /UDOC,1,TYPE,OFF
+  /UDOC,1,DATE,OFF
+  /TRIAD,OFF
+  /NUMBER,1
+  /PNUM,MAT,1
+  /EDGE,1,0
+  /DSCALE,1,OFF
+  ! attels 1: modela slani ap suvi un slodzes punktu
+  /FOCUS,1,LS/4,0,0
+  /DIST,1,TT*0.75
+  EPLOT
+  ! attels 2: bide taja pasa vieta
+  /DSCALE,1,10
+  /CONTOUR,1,9,-0.045*FTOT/BW,,0.045*FTOT/BW
+  /DIST,1,TT*1.5
+  /FOCUS,1,LS/3,0,0
+  PLNSOL,S,XY
+  ! attels 3: visa sija, normalspriegums gar siju
+  /CONTOUR,1,9,AUTO
+  /AUTO,1
+  PLNSOL,S,X
+*ENDIF
+FINISH
+
+! ---------------------------------------------------------------------
+! 8. PASFREKVENCES: ta pati sija bez balstiem (briva - briva)
+! ---------------------------------------------------------------------
+/SOLU
+ANTYPE,MODAL
+DDELE,ALL,ALL
+FDELE,ALL,ALL
+MODOPT,LANB,6,50,20000     ! no 50 Hz: stingas kustibas izlaistas
+SOLVE
+FINISH
+*GET,F1,MODE,1,FREQ
+*GET,F2,MODE,2,FREQ
+
+*CFOPEN,result,csv
+*VWRITE
+('GLUED,E_S,E_DIC,SX0,T90,F1,F2')
+*VWRITE,GLUED,E_S,E_D,SX0,T90,F1,F2
+(F3.0,',',F10.1,',',F10.1,',',F10.4,',',F10.4,',',F10.2,',',F10.2)
+*CFCLOS
+*IF,PLOTS,EQ,1,THEN
+  /SHOW,CLOSE
+*ENDIF
+FINISH
