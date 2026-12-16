@@ -411,6 +411,10 @@ def style_sheet(ws, headers, kinds, widths, comments=None):
 def build(force=False):
     if OUT.exists() and not force:
         sys.exit(f"{OUT} jau eksistē — tas var saturēt aizpildītus datus. Lietot --force, lai pārrakstītu.")
+    if OUT.exists():     # reģistrā ir lietotāja dati — vienmēr saglabā kopiju
+        bak = OUT.with_name(f"{OUT.stem}_{dt.datetime.now():%Y%m%d_%H%M%S}.bak.xlsx")
+        bak.write_bytes(OUT.read_bytes())
+        print(f"[brīdinājums] esošais reģistrs saglabāts kā {bak.name}")
     dims, checks = collect_dimensions()
     tests, aliases = collect_tests()
     ins = pd.read_csv(OUTPUT_DIR / "instron_results.csv")

@@ -10,3 +10,4 @@ data/
 
 # paraugu reģistrs tiek versionēts
 !registry/*.xlsx
+registry/*.bak.xlsx

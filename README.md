@@ -52,3 +52,7 @@ Lapa „Rezultāti” ielasa iepriekšējo rezultātu apkopojumu (`Documents/RTU
 Rezultātu grafiki.xlsx`), un materiālu apraksts lapā „Sērijas” ir ņemts no tās pašas mapes
 „Sendvičpaneļu eksperimentālo datu rezultāti un analīze.docx”. Δρ un ΔR_m kolonnas salīdzina šos skaitļus ar
 reģistra izmēriem un Instron izejas failiem; sijas nosaukums tiek pārbaudīts pēc R_m.
+
+**Reģistrā ir lietotāja ievadīti dati — to papildina uz vietas, nevis pārbūvē** (`05_registry.py --force` tos zaudētu;
+kopija tiek saglabāta). Slāņu modelis (`scripts/06_registry_update_20261216.py`): saplākšņa slānis 1.4 mm, līmes papīrs
+0.2 mm, presējot visi slāņi deformējas proporcionāli, k = t izmērītais / t nominālais.
