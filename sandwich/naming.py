@@ -95,7 +95,7 @@ _EXPLICIT = {
     "2.2E-22": ("2.2-E-10-2", "otrs Metrum fails tam pašam paraugam?", True),
     "Specimen_RawData_1": ("2.2-E-10-1", "Instron noklusētais faila nosaukums Metrum mapē", True),
     "Specimen_RawData_2": ("2.2-E-10-2", "Instron noklusētais faila nosaukums Metrum mapē", True),
-    "M55": ("M5", "Polytec fails M55 — atkārtots M5 mērījums?", True),
+    "M55": ("M5", "Polytec fails M55 — atkārtots M5 mērījums", False),
     "2.4-E5-2test": ("2.4-E-5-2", "Polytec testa mērījums", False),
     "Balsa": ("Balsa-B1", "", False),
     "ozols": ("Ozols", "", False),
