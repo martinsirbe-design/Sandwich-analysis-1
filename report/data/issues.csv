@@ -19,4 +19,4 @@ id,area,issue,status
 18,Excel,"E-calculation: visām SW un P sijām E rēķināts ar cita parauga b, h (36.55 × 13.32 mm); pareizās vērtības reģistra lapā Statika",Jālabo
 19,Instron,"16.02. (SW, P, M): laidums bija 150 mm, rēķināts ar 180 mm; R_m un E pārrēķināti",Atrisināts
 20,Instron,"17.02. (2.2-E-10-1, -2): laidums bija 150 mm; R_m un E pārrēķināti",Atrisināts
-21,Instron,"2.4-E-10-2: ar norādīto 150 mm laidumu E_DIC 5.4 GPa, dinamiskais 8.8; ar 180 mm 9.3",Jāpārbauda
+21,Instron,"2.4-E-10-2: balstu attālums apstiprināts 180 mm",Atrisināts

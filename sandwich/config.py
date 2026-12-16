@@ -23,9 +23,8 @@ L2_MM = 60.0   # attālums starp slodzes punktiem (Metrum LVDT zona)
 SPAN_MM = 180.0
 SESSION_SPAN_MM = {"2026-02-16": 150.0}   # SW, P, M (lietotāja norāde); trešdaļas apstiprina Metrum izlieces forma
 
-SPECIMEN_SPAN_MM = {"2.2-E-10-1": 150.0, "2.2-E-10-2": 150.0, "2.4-E-10-2": 150.0}    # 17.–18.02 (lietotāja norāde)
-# 2.4-E-10-2: ar 150 mm E_DIC = 5.4 GPa, bet dinamiskais 8.8 un pārējām sijām ~9 -> līdz apstiprināšanai ārpus vidējiem
-UNCONFIRMED = {"2.4-E-10-2"}
+SPECIMEN_SPAN_MM = {"2.2-E-10-1": 150.0, "2.2-E-10-2": 150.0}    # 17.02 (lietotāja norāde); 18.02 visi 180 mm
+UNCONFIRMED: set[str] = set()     # paraugi, ko līdz apstiprināšanai neiekļaut vidējos
 
 # Lineārā apgabala robežas moduļa aprēķinam (kā Excel lapās: 0.1–0.4 Fmax)
 FIT_LO, FIT_HI = 0.10, 0.40
