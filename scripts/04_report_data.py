@@ -15,7 +15,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from sandwich.config import OUTPUT_DIR, SESSION_SPAN_MM, SPAN_MM  # noqa: E402
+from sandwich.config import OUTPUT_DIR, SESSION_SPAN_MM, SPAN_MM, SPECIMEN_SPAN_MM, UNCONFIRMED  # noqa: E402
 from sandwich import naming  # noqa: E402
 
 OUT = OUTPUT_DIR / "report"
@@ -77,7 +77,7 @@ def static_table() -> pd.DataFrame:
         raise SystemExit(f"nav izmēru reģistrā: {miss}")
     b = np.array([REG[i][1] for i in df["id"]], float)
     t = np.array([REG[i][2] for i in df["id"]], float)
-    df["span_mm"] = df["session"].map(SESSION_SPAN_MM).fillna(SPAN_MM)
+    df["span_mm"] = df["id"].map(SPECIMEN_SPAN_MM).fillna(df["session"].map(SESSION_SPAN_MM)).fillna(SPAN_MM)
     f3 = (df["span_mm"] / SPAN_MM) ** 3
     df["MOR_MPa"] = df["Fmax_N"] * df["span_mm"] / (b * t ** 2)
     df["E_S_GPa"] = df["E_auto_GPa"] * df["b_mm"] * df["t_mm"] ** 3 / (b * t ** 3) * f3
@@ -85,8 +85,8 @@ def static_table() -> pd.DataFrame:
     fam_ser = df["id"].map(series_of)
     df["family"] = [f for f, _ in fam_ser]
     df["series"] = [s for _, s in fam_ser]
-    ok = (df["r2"] >= 0.99) & df["E_DIC_GPa"].between(0.5, 25)
-    df["quality"] = np.where(df["id"].str.startswith("P-"), "indikatīvs", np.where(ok, "derīgs", "jāpārbauda"))
+    df.loc[~(df["r2"] >= 0.99), "E_DIC_GPa"] = np.nan          # DIC līkne nav lineāra vai nav faila; R_m un E_S der
+    df["quality"] = np.where(df["id"].str.startswith("P-"), "indikatīvs", np.where(df["id"].isin(UNCONFIRMED), "jāpārbauda", "derīgs"))
     df = df.rename(columns={"id": "specimen", "specimen": "file_name", "E_auto_GPa": "E_instron_GPa"})
     df = df.sort_values(["session", "specimen"])
     df[["session", "specimen", "span_mm", "Fmax_N", "E_instron_GPa", "b_mm", "t_mm", "EI_Nmm2", "r2", "quality"]].to_csv(
@@ -107,7 +107,8 @@ def static_summary(st: pd.DataFrame) -> pd.DataFrame:
         rows.append({"series": ser, "n": len(g), "Rm": ms(g["MOR_MPa"], 1),
                      "ES": ms(g["E_S_GPa"], 1), "EDIC": ms(e, 1), "n_dic": len(e),
                      "note": "indikatīvi" if (g["quality"] == "indikatīvs").all() else
-                     (f"laidums {g['span_mm'].iloc[0]:.0f} mm" if g["span_mm"].iloc[0] != SPAN_MM else ""),
+                     (f"laidums {g['span_mm'].iloc[0]:.0f} mm" if (g["span_mm"] != SPAN_MM).all() else
+                      "2 sijām laidums 150 mm" if (g["span_mm"] != SPAN_MM).any() else ""),
                      "sort": g["MOR_MPa"].mean()})
     return pd.DataFrame(rows).sort_values("sort", ascending=False).drop(columns="sort")
 

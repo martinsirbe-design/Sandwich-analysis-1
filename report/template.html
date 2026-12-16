@@ -115,7 +115,7 @@
 
     <section class="sw-card" id="sw-mor" data-embeddable>
       <h2 class="sw-h2">Lieces stiprība R_m pa sērijām</h2>
-      <p class="sw-sub">R_m = F·L/(b·t²), MPa; L = 180 mm, 16.02. testos 150 mm; b un t no paraugu reģistra. Katrs punkts ir paraugs, svītra — mediāna. Rādīti visi sabrukuma testi.</p>
+      <p class="sw-sub">R_m = F·L/(b·t²), MPa; L = 180 mm, SW, P, M un 2.2-E-10 sijām 150 mm; b un t no paraugu reģistra. Katrs punkts ir paraugs, svītra — mediāna. Rādīti visi sabrukuma testi.</p>
       <ul class="sw-legend" aria-label="Leģenda">
         <li><i class="sw-sw" data-fam="0"></i>Apse + bērza saplāksnis</li>
         <li><i class="sw-sw" data-fam="1"></i>Papele + bērza saplāksnis</li>
@@ -128,7 +128,7 @@
 
   <section class="sw-card" id="sw-static">
     <h2 class="sw-h2">Statiskā liece pa sērijām</h2>
-    <p class="sw-sub">Vidējais ± standartnovirze. E_S — Instron (liece + bīde), E_DIC — Metrum (tīrā liece). 17.02. testi (2.2-E-10-1 un -2) nav iekļauti, jo jāpārbauda to balstu attālums.</p>
+    <p class="sw-sub">Vidējais ± standartnovirze. E_S — Instron (liece + bīde), E_DIC — Metrum (tīrā liece). 2.4-E-10-2 nav iekļauts, jo jāpārbauda tā balstu attālums.</p>
     <div class="sw-tablewrap"><table class="sw-table">
       <thead><tr><th>Sērija</th><th class="sw-c">n</th><th class="sw-c">R_m, MPa</th><th class="sw-c">E_S, GPa</th><th class="sw-c">E_DIC, GPa</th><th>Piezīme</th></tr></thead>
       <tbody data-draw="static_summary"></tbody>
@@ -229,7 +229,7 @@
       const x = macSummary.find((r) => String(r.mode).startsWith('x '));
       return [{
         sessions: new Set(sessions.map((r) => r.date)).size,
-        static_valid: statik.filter((r) => r.quality === 'derīgs').length,
+        static_valid: statik.filter((r) => r.quality === 'derīgs' && r.E_DIC_GPa !== '').length,
         static_total: statik.length,
         mac_x: x ? +x.MAC_median : null,
         issues: issues.length,
