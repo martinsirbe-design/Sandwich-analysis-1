@@ -25,6 +25,7 @@ scripts/
   01_inventory.py        visu failu klasifikācija -> outputs/inventory*.csv
   02_static_bending.py   Instron + Metrum -> outputs/static_bending.csv   (papildu mape: E:\Sandwich)
   04_report_data.py      tabulas grafiskajai situācijas atskaitei -> outputs/report/
+  08_build_report.py     report/template.html + dati + d3 -> outputs/report/index.html (viens fails, atveras bez interneta)
   05_registry.py         paraugu reģistra sākumversija -> registry/paraugu_registrs.xlsx (nepārraksta bez --force)
   03_svd_mac.py          .svd modu formas -> MAC klasifikācija -> outputs/svd_mac.csv (papildu: E:\Polytec\Sandwich)
 matlab/              oriģinālais MATLAB skripts (atsaucei)
@@ -55,4 +56,5 @@ reģistra izmēriem un Instron izejas failiem; sijas nosaukums tiek pārbaudīts
 
 **Reģistrā ir lietotāja ievadīti dati — to papildina uz vietas, nevis pārbūvē** (`05_registry.py --force` tos zaudētu;
 kopija tiek saglabāta). Slāņu modelis (`scripts/06_registry_update_20261216.py`): saplākšņa slānis 1.4 mm, līmes papīrs
-0.2 mm, presējot visi slāņi deformējas proporcionāli, k = t izmērītais / t nominālais.
+0.2 mm, presējot visi slāņi deformējas proporcionāli, k = t izmērītais / t nominālais. P-5, P-7.5 un UK-L materiāli
+(`scripts/07_registry_update_20261216b.py`) ir no Y. Veselova bakalaura darba.

@@ -10,29 +10,42 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import openpyxl
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from sandwich.config import OUTPUT_DIR  # noqa: E402
 from sandwich import naming  # noqa: E402
 
 OUT = OUTPUT_DIR / "report"
-FAMILY_LV = {"aspen_sandwich": "Apses serde", "L_series": "1L sērija", "UK_L": "UK-L sērija",
-             "poplar": "Papeles serde", "M": "M sērija", "SW": "SW sērija", "P": "P sērija",
-             "oak": "Ozols", "other": "Cits"}
+REGISTRY = ROOT / "registry" / "paraugu_registrs.xlsx"
+PLY, FAB = "bērza saplāksnis", "auduma segums"
+SERIES = {  # reģistra sērija -> (grupa, nosaukums atskaitē)
+    "2.x-5": (f"Apse + {PLY}", "Apse 5 mm"), "2.x-7.5": (f"Apse + {PLY}", "Apse 7.5 mm"),
+    "2.x-10": (f"Apse + {PLY}", "Apse 10 mm"), "1.x-FF-10": (f"Apse + {PLY}", "Apse 10 mm · 3× līmes papīrs (FF)"),
+    "1.x-X-10": (f"Apse + {PLY}", "Apse 10 mm · šķidrā līme (X)"), "P-A": (f"Papele + {PLY}", "Papele 7 mm (P1–P4)"),
+    "SW": (f"Balsa + {PLY}", "Balsa 6 mm (SW)"), "Balsa-B1": (f"Balsa + {PLY}", "Balsa 6 mm (B1)"),
+    "1L10": (f"Apse + {FAB}", "1L10"), "M": (f"Apse + {FAB}", "M"), "UK-L-5": (f"Apse + {FAB}", "UK-L 5 mm"),
+    "UK-L-7.5": (f"Apse + {FAB}", "UK-L 7.5 mm"), "P-5": (f"Apse + {FAB}", "P-5 (lini, epoksīds)"),
+    "P-7.5": (f"Apse + {FAB}", "P-7.5 (lini, epoksīds)"), "Ozols": ("Ozols", "Ozols")}
 
 
-def series_of(spec: str) -> tuple[str, str]:
-    s = naming.parse(spec)
-    fam = FAMILY_LV.get(s.family, "Cits")
-    if s.family == "aspen_sandwich":
-        loc = (s.location or "").upper()
-        glue = {"X": " · šķidrā līme (X)", "XX": " · šķidrā līme (X)", "FF": " · 3× līmes papīrs (FF)"}.get(loc, "")
-        core = f"{s.core_mm:g} mm" if s.core_mm else "16 mm panelis"
-        return fam, f"Apse {core}{glue}"
-    if s.core_mm:
-        return fam, f"{fam} {s.core_mm:g} mm"
-    return fam, fam
+def load_registry() -> dict[str, tuple[str, float | None, float | None]]:
+    """Parauga ID -> (sērija, b, t) no reģistra."""
+    ws = openpyxl.load_workbook(REGISTRY, data_only=True)["Paraugi"]
+    return {r[0]: (r[3], r[12], r[13]) for r in ws.iter_rows(min_row=2, values_only=True) if r[0]}
+
+
+REG = load_registry()
+
+
+def series_of(spec: str, session: str | None = None) -> tuple[str, str]:
+    cid = spec if spec in REG else naming.canonical_id(spec, session)[0]
+    key = REG[cid][0] if cid in REG else None
+    if key is None:                                   # panelis, kas reģistrā ir tikai ar atkārtojumu
+        key = next((v[0] for k, v in REG.items() if k.startswith(cid + "-")), None)
+    return SERIES.get(key, ("Cits", "Cits"))
 
 
 def static_table() -> pd.DataFrame:
@@ -42,6 +55,16 @@ def static_table() -> pd.DataFrame:
     fam_ser = df["specimen_id"].map(series_of)
     df["family"] = [f for f, _ in fam_ser]
     df["series"] = [s for _, s in fam_ser]
+    # Instron failos vietām ir nepareizi b, t (P3, P-5-1, 1.3-X-10-1) -> visu pārrēķina ar reģistra izmēriem
+    dims = [REG.get(naming.canonical_id(s)[0], (None, None, None))[1:] for s in df["specimen_id"]]
+    b = np.array([d[0] or np.nan for d in dims], float)
+    t = np.array([d[1] or np.nan for d in dims], float)
+    if np.isnan(b * t).any():
+        raise SystemExit(f"nav izmēru reģistrā: {list(df['specimen_id'][np.isnan(b * t)])}")
+    k = (df["b_mm"] * df["t_mm"] ** 3).to_numpy() / (b * t ** 3)
+    df["MOR_MPa"] = df["Fmax_N"] * 180 / (b * t ** 2)
+    df["E_auto_GPa"] *= k
+    df["E_DIC_GPa"] *= k
     ok = (df["r2"] >= 0.99) & df["E_DIC_GPa"].between(0.5, 40) & (df["Fmax_N"] > 100)
     df["quality"] = np.where(ok, "derīgs", "jāpārbauda")
     out = df[["session", "specimen_id", "family", "series", "Fmax_N", "MOR_MPa",
@@ -99,7 +122,8 @@ def coverage(static: pd.DataFrame) -> pd.DataFrame:
     inv = pd.read_csv(OUTPUT_DIR / "inventory.csv")
     mac = pd.read_csv(OUTPUT_DIR / "svd_mac.csv")
     pol = mac[mac["specimen"].notna()].copy()
-    pol["specimen"] = [f"1L10-{s}" if "06.03.2026" in str(f) else s for s, f in zip(pol["specimen"], pol["file"])]
+    pol["specimen"] = [naming.canonical_id(f"1L10-{s}" if str(f).split("06.03.2026")[1:] and len(str(s)) == 1 else s)[0]
+                       for s, f in zip(pol["specimen"], pol["file"])]
     pol_ser = pol["specimen"].map(lambda s: series_of(s)[1])
     met = static.dropna(subset=["E_DIC_GPa"])
     rows = []

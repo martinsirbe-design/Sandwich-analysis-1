@@ -1,0 +1,470 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .sw { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .sw-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .sw-lede { margin: var(--cds-gap-sm) 0 0; color: var(--color-fg-muted); max-width: 70ch; line-height: 1.5; }
+  .sw-num { font-variant-numeric: tabular-nums; color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .sw-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .sw-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .sw-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+  .sw-kpi-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: var(--cds-gap-xs) 0 0; font-variant-numeric: tabular-nums; }
+  .sw-kpi-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; }
+  .sw-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--cds-gap-md); }
+  .sw-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .sw-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-md); line-height: 1.45; }
+  .sw-chart { position: relative; min-height: 240px; width: 100%; }
+  .sw-chart svg { display: block; overflow: visible; }
+  .sw-chart .tick text, .sw-axis-label { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .sw-chart .domain, .sw-chart .tick line { stroke: var(--cds-chart-axis); }
+  .sw-chart .sw-gridline line { stroke: var(--cds-chart-grid); }
+  .sw-chart .sw-gridline .domain { display: none; }
+  .sw-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); line-height: 1.4; white-space: nowrap; z-index: 5; }
+  .sw-tip b { font-weight: var(--cds-font-weight-medium); }
+  .sw-tip span { color: var(--cds-text-secondary); }
+  .sw-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); padding: 0; list-style: none; }
+  .sw-legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .sw-sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .sw-line { width: 14px; height: 0; border-top: 2px dashed var(--cds-chart-reference); display: inline-block; }
+  .sw-tablewrap { overflow-x: auto; }
+  .sw-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .sw-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); }
+  .sw-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .sw-table td.sw-c { text-align: center; }
+  .sw-table th.sw-c { text-align: center; }
+  .sw-cell { display: inline-block; min-width: 2.2em; padding: 2px 6px; border-radius: 4px; }
+  .sw-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); white-space: nowrap; }
+  .sw-badge[data-k="ok"] { color: var(--color-ok); border-color: var(--color-ok); }
+  .sw-badge[data-k="warn"] { color: var(--color-warn); border-color: var(--color-warn); }
+  .sw-badge[data-k="bad"] { color: var(--color-bad); border-color: var(--color-bad); }
+  .sw-note { border-left: 3px solid var(--color-warn); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--color-panel); border-radius: 0 var(--cds-radius) var(--cds-radius) 0; font-size: var(--cds-font-size-body); line-height: 1.5; }
+  .sw-steps { margin: 0; padding-left: 1.3em; line-height: 1.55; }
+  .sw-steps li { margin-bottom: var(--cds-gap-sm); }
+  .sw-steps b { font-weight: var(--cds-font-weight-medium); }
+  .sw-err { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+</style>
+
+<div class="sw">
+  <header id="sw-head">
+    <h1 class="sw-title">Sendvičpaneļu eksperimentālie dati — situācijas pārskats</h1>
+    <p class="sw-lede" data-read lang="lv">
+      Janvāris–marts 2026: <span class="sw-num dash-skeleton" data-draw="lede-sessions" data-source="kpis" data-field="sessions" data-row="0">—</span> testu dienas ar trim metodēm (Polytec vibrometrija, Instron 4-punktu liece, Metrum DIC).
+      Statiskajos testos <span class="sw-num dash-skeleton" data-draw="lede-valid" data-source="kpis" data-field="static_valid" data-row="0">—</span> no <span class="sw-num dash-skeleton" data-draw="lede-total" data-source="kpis" data-field="static_total" data-row="0">—</span> paraugiem ir derīgs E_DIC.
+      Polytec modu apzīmējumi pārbaudīti ar MAC; datu kvalitātes sarakstā <span class="sw-num dash-skeleton" data-draw="lede-open" data-source="kpis" data-field="open_issues" data-row="0">—</span> no <span class="sw-num dash-skeleton" data-draw="lede-issues" data-source="kpis" data-field="issues" data-row="0">—</span> punktiem vēl nav atrisināti.
+    </p>
+  </header>
+
+  <section class="sw-kpis" id="sw-kpis">
+    <div class="sw-card" id="kpi-sessions" data-embeddable>
+      <p class="sw-kpi-label">Testu dienas</p>
+      <p class="sw-kpi-value dash-skeleton" data-draw="k-sessions" data-source="kpis" data-field="sessions" data-row="0">—</p>
+      <p class="sw-kpi-note">07.01.–31.03.2026, Polytec / Instron / Metrum</p>
+    </div>
+    <div class="sw-card" id="kpi-static" data-embeddable>
+      <p class="sw-kpi-label">Statiskās lieces paraugi ar derīgu E_DIC</p>
+      <p class="sw-kpi-value dash-skeleton" data-draw="k-valid" data-source="kpis" data-field="static_valid" data-row="0">—</p>
+      <p class="sw-kpi-note">r² ≥ 0.99 lineārajā apgabalā (0.1–0.4 Fmax)</p>
+    </div>
+    <div class="sw-card" id="kpi-mac" data-embeddable>
+      <p class="sw-kpi-label">1. lieces modas (x) MAC mediāna</p>
+      <p class="sw-kpi-value dash-skeleton" data-draw="k-mac" data-source="kpis" data-field="mac_x" data-row="0">—</p>
+      <p class="sw-kpi-note">pret brīvi-brīvi sijas formu; 1 = identiska</p>
+    </div>
+    <div class="sw-card" id="kpi-issues" data-embeddable>
+      <p class="sw-kpi-label">Neatrisinātas datu problēmas</p>
+      <p class="sw-kpi-value dash-skeleton" data-draw="k-open" data-source="kpis" data-field="open_issues" data-row="0">—</p>
+      <p class="sw-kpi-note">sk. sarakstu lapas beigās</p>
+    </div>
+  </section>
+
+  <section class="sw-card" id="sw-timeline" data-embeddable>
+    <h2 class="sw-h2">Testu sesijas pa metodēm</h2>
+    <p class="sw-sub">Katrs punkts ir testu diena; skaitlis — paraugu skaits. Dobi punkti: dati ir tikai ārējā diskā E:\ (nav OneDrive).</p>
+    <div class="sw-chart dash-skeleton" data-draw="timeline" data-source="sessions" style="min-height:200px"></div>
+  </section>
+
+  <section class="sw-card" id="sw-coverage" data-embeddable>
+    <h2 class="sw-h2">Kuras sērijas ar kurām metodēm testētas</h2>
+    <p class="sw-sub">Paraugu skaits katrā sērijā. Tukša šūna — metode nav lietota; tur salīdzinājums starp metodēm nav iespējams.</p>
+    <div class="sw-tablewrap">
+      <table class="sw-table" data-source="coverage" data-row-key="series">
+        <thead><tr>
+          <th data-field="series">Sērija</th>
+          <th class="sw-c" data-field="polytec">Polytec</th>
+          <th class="sw-c" data-field="instron">Instron</th>
+          <th class="sw-c" data-field="metrum">Metrum</th>
+        </tr></thead>
+        <tbody data-draw="coverage"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="sw-grid2">
+    <section class="sw-card" id="sw-es-edic" data-embeddable>
+      <h2 class="sw-h2">Instron E_S pret Metrum E_DIC</h2>
+      <p class="sw-sub">Instron mēra kopējo izlieci (liece + bīde), Metrum — tīro lieci starp slodzes punktiem. Punkti zem diagonāles nozīmē, ka bīdes ieguldījums samazina E_S. Rādīti tikai derīgie paraugi. Papeles un balsas vērtības (16.02.) ir aizdomīgi augstas: dinamiskais E ir ≈ 9–11 GPa, jāpārbauda balstu attālums.</p>
+      <ul class="sw-legend" aria-label="Leģenda">
+        <li><i class="sw-sw" data-fam="0"></i>Apse + bērza saplāksnis</li>
+        <li><i class="sw-sw" data-fam="1"></i>Papele + bērza saplāksnis</li>
+        <li><i class="sw-sw" data-fam="2"></i>Balsa + bērza saplāksnis</li>
+        <li><i class="sw-sw" data-fam="3"></i>Apse + auduma segums</li>
+        <li><i class="sw-line"></i>E_S = E_DIC</li>
+      </ul>
+      <div class="sw-chart dash-skeleton" data-draw="scatter" data-source="static" style="min-height:320px"></div>
+    </section>
+
+    <section class="sw-card" id="sw-mor" data-embeddable>
+      <h2 class="sw-h2">Lieces stiprība R_m pa sērijām</h2>
+      <p class="sw-sub">R_m = F·180/(b·t²), MPa, ar izmēriem no paraugu reģistra. Katrs punkts ir paraugs, svītra — mediāna. Rādīti visi sabrukuma testi.</p>
+      <ul class="sw-legend" aria-label="Leģenda">
+        <li><i class="sw-sw" data-fam="0"></i>Apse + bērza saplāksnis</li>
+        <li><i class="sw-sw" data-fam="1"></i>Papele + bērza saplāksnis</li>
+        <li><i class="sw-sw" data-fam="2"></i>Balsa + bērza saplāksnis</li>
+        <li><i class="sw-sw" data-fam="3"></i>Apse + auduma segums</li>
+      </ul>
+      <div class="sw-chart dash-skeleton" data-draw="mor" data-source="static" style="min-height:320px"></div>
+    </section>
+  </div>
+
+  <div class="sw-grid2">
+    <section class="sw-card" id="sw-mac" data-embeddable>
+      <h2 class="sw-h2">Polytec modu apzīmējumu pārbaude ar MAC</h2>
+      <p class="sw-sub">2026. g. sijas: MAC mediāna starp izmērīto formu (.svd) un sagaidāmo analītisko formu. Svītra — 0.8, virs kuras formu uzskata par apstiprinātu; labajā pusē — apstiprināto failu daļa.</p>
+      <div class="sw-chart dash-skeleton" data-draw="mac" data-source="mac_summary" style="min-height:280px"></div>
+    </section>
+
+    <section class="sw-card" id="sw-ratio" data-embeddable>
+      <h2 class="sw-h2">2. un 1. lieces modas frekvenču attiecība</h2>
+      <p class="sw-sub">Viendabīgai Eulera–Bernulli sijai f₂/f₁ = 2.757 (svītra). Jo zemāka attiecība, jo lielāka bīdes ietekme — tāpēc viendabīgas sijas E formula sendvičiem neder. Tikai formas ar MAC ≥ 0.8.</p>
+      <div class="sw-chart dash-skeleton" data-draw="ratio" data-source="freq_ratio" style="min-height:280px"></div>
+    </section>
+  </div>
+
+  <div class="sw-note" id="sw-astm" data-read lang="lv">
+    <b>Dinamiskais modulis.</b> ASTM E1876 aprēķins pieņem viendabīgu siju bez bīdes deformācijas. Sendvičpaneļiem tas nav korekts, tāpēc šajā pārskatā Polytec E_D netiek salīdzināts ar statiskajiem moduļiem. Rādītas tikai modu frekvences un formas, kas ir no modeļa neatkarīgi mērījumi.
+  </div>
+
+  <section class="sw-card" id="sw-issues" data-embeddable>
+    <h2 class="sw-h2">Datu kvalitātes saraksts</h2>
+    <p class="sw-sub">Inventarizācijas un pirmās apstrādes laikā atrastais. Avota faili nav mainīti; labojumi tiks veikti paraugu reģistrā.</p>
+    <div class="sw-tablewrap">
+      <table class="sw-table" data-source="issues" data-row-key="id">
+        <thead><tr>
+          <th data-field="id">Nr.</th>
+          <th data-field="area">Joma</th>
+          <th data-field="issue">Problēma</th>
+          <th data-field="status">Statuss</th>
+        </tr></thead>
+        <tbody data-draw="issues"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sw-card" id="sw-next" data-read lang="lv">
+    <h2 class="sw-h2">Nākamie soļi</h2>
+    <ol class="sw-steps" id="sw-steps"></ol>
+  </section>
+</div>
+
+<script>
+  // Kopīgie palīglīdzekļi
+  window.SW = window.SW || {};
+  SW.famIdx = (f) => Math.max(0, ['Apse + bērza saplāksnis', 'Papele + bērza saplāksnis', 'Balsa + bērza saplāksnis', 'Apse + auduma segums'].indexOf(f));
+  SW.color = (i) => dash.colors[i % dash.colors.length];
+  SW.fmt = (n, d = 2) => (n == null || isNaN(n)) ? '—' : d3.format(`.${d}f`)(n);
+  SW.num = (v) => (v === null || v === '' || v === undefined) ? NaN : +String(v).replace(',', '.');
+  SW.ready = (el, st) => {
+    if (st.status === 'loading') return false;
+    el.classList.remove('dash-skeleton');
+    if (st.status !== 'ok') {
+      el.replaceChildren();
+      const p = document.createElement('p');
+      p.className = 'sw-err';
+      p.textContent = st.status === 'error' ? 'Datus neizdevās ielādēt.' : '—';
+      el.append(p);
+      return false;
+    }
+    return true;
+  };
+  SW.tip = (el) => {
+    let t = el.querySelector(':scope > .sw-tip');
+    if (!t) { t = document.createElement('div'); t.className = 'sw-tip'; t.hidden = true; el.append(t); }
+    return {
+      show(ev, lines) {
+        t.replaceChildren();
+        lines.forEach(([k, v], i) => {
+          const row = document.createElement('div');
+          if (i === 0) { const b = document.createElement('b'); b.textContent = k; row.append(b); }
+          else { const s = document.createElement('span'); s.textContent = k + ': '; row.append(s, document.createTextNode(v)); }
+          t.append(row);
+        });
+        t.hidden = false;
+        const r = el.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+        const w = t.offsetWidth, h = t.offsetHeight;
+        if (x + w > r.width) x = Math.max(0, ev.clientX - r.left - w - 12);
+        if (y + h > r.height) y = Math.max(0, ev.clientY - r.top - h - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  };
+  document.querySelectorAll('.sw-sw[data-fam]').forEach((s) => { s.style.background = SW.color(+s.dataset.fam); });
+
+  dash.calc('kpis', {
+    title: 'Pārskata rādītāji',
+    description: 'Testu dienu skaits, derīgie statiskie testi, x modas MAC mediāna un neatrisināto problēmu skaits.',
+    inputs: ['sessions', 'static', 'mac_summary', 'issues'],
+    fn: (sessions, statik, macSummary, issues) => {
+      const solved = new Set(['Atrisināts']);
+      const x = macSummary.find((r) => String(r.mode).startsWith('x '));
+      return [{
+        sessions: new Set(sessions.map((r) => r.date)).size,
+        static_valid: statik.filter((r) => r.quality === 'derīgs').length,
+        static_total: statik.length,
+        mac_x: x ? +x.MAC_median : null,
+        issues: issues.length,
+        open_issues: issues.filter((r) => !solved.has(r.status)).length,
+      }];
+    },
+  });
+</script>
+
+<script>
+  // Skaitļi virsrakstā un kartītēs
+  const kpiDraw = (field, fmt) => (el) => {
+    const k = dash.data('kpis');
+    if (!SW.ready(el, k)) { if (k.status !== 'loading') el.textContent = '—'; return; }
+    const v = k.data[0]?.[field];
+    el.textContent = v == null ? '—' : fmt(v);
+  };
+  const int = (v) => d3.format('d')(v);
+  dash.draw('lede-sessions', kpiDraw('sessions', int));
+  dash.draw('lede-valid', kpiDraw('static_valid', int));
+  dash.draw('lede-total', kpiDraw('static_total', int));
+  dash.draw('lede-open', kpiDraw('open_issues', int));
+  dash.draw('lede-issues', kpiDraw('issues', int));
+  dash.draw('k-sessions', kpiDraw('sessions', int));
+  dash.draw('k-valid', kpiDraw('static_valid', int));
+  dash.draw('k-mac', kpiDraw('mac_x', (v) => d3.format('.2f')(v)));
+  dash.draw('k-open', kpiDraw('open_issues', int));
+</script>
+
+<script>
+  // Laika līnija
+  dash.draw('timeline', (el) => {
+    const st = dash.data('sessions');
+    if (!SW.ready(el, st)) return;
+    const parse = d3.utcParse('%Y-%m-%d');
+    const rows = st.data.map((r) => ({ ...r, d: parse(r.date), n: SW.num(r.n_specimens) }));
+    const methods = ['Polytec', 'Instron', 'Metrum'];
+    const W = el.clientWidth, H = 190, m = { t: 12, r: 16, b: 28, l: 64 };
+    el.replaceChildren();
+    const tip = SW.tip(el);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Testu sesiju laika līnija pa metodēm');
+    const x = d3.scaleUtc().domain([d3.utcDay.offset(d3.min(rows, (r) => r.d), -3), d3.utcDay.offset(d3.max(rows, (r) => r.d), 3)]).range([m.l, W - m.r]);
+    const y = d3.scalePoint().domain(methods).range([m.t + 14, H - m.b - 14]);
+    svg.append('g').attr('class', 'sw-gridline').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%d.%m.')).tickSize(-(H - m.t - m.b)));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call((g) => g.select('.domain').remove());
+    const g = svg.append('g');
+    rows.forEach((r, i) => {
+      const cx = x(r.d), cy = y(r.method);
+      const onlyE = String(r.location).includes('tikai');
+      const c = SW.color(methods.indexOf(r.method));
+      g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 9)
+        .style('fill', onlyE ? 'var(--color-panel)' : c).style('stroke', onlyE ? c : 'var(--color-panel)').style('stroke-width', 2);
+      g.append('text').attr('x', cx).attr('y', cy - 13).attr('text-anchor', 'middle').attr('class', 'sw-axis-label').text(r.n);
+      g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 14).style('fill', 'transparent')
+        .on('pointermove', (ev) => tip.show(ev, [[`${d3.utcFormat('%d.%m.%Y')(r.d)} · ${r.method}`], ['Paraugi', r.specimens], ['Skaits', r.n_specimens], ['Atrašanās vieta', r.location], ...(r.note ? [['Piezīme', r.note]] : [])]))
+        .on('pointerleave', () => tip.hide());
+    });
+  });
+</script>
+
+<script>
+  // Pārklājuma tabula
+  dash.draw('coverage', (tb) => {
+    const st = dash.data('coverage');
+    tb.replaceChildren();
+    if (st.status !== 'ok') return;
+    const max = d3.max(st.data, (r) => Math.max(SW.num(r.polytec), SW.num(r.instron), SW.num(r.metrum))) || 1;
+    st.data.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      const td0 = document.createElement('td'); td0.textContent = r.series; tr.append(td0);
+      ['polytec', 'instron', 'metrum'].forEach((k, j) => {
+        const td = document.createElement('td'); td.className = 'sw-c';
+        const v = SW.num(r[k]);
+        const s = document.createElement('span'); s.className = 'sw-cell';
+        s.textContent = v > 0 ? String(v) : '';
+        if (v > 0) s.style.background = `color-mix(in srgb, ${SW.color(j)} ${Math.round(15 + 45 * v / max)}%, transparent)`;
+        td.append(s); tr.append(td);
+      });
+      tb.append(tr);
+    });
+  });
+</script>
+
+<script>
+  // E_S pret E_DIC
+  dash.draw('scatter', (el) => {
+    const st = dash.data('static');
+    if (!SW.ready(el, st)) return;
+    const rows = st.data.filter((r) => r.quality === 'derīgs')
+      .map((r) => ({ ...r, es: SW.num(r.E_S_GPa), ed: SW.num(r.E_DIC_GPa) }))
+      .filter((r) => isFinite(r.es) && isFinite(r.ed));
+    const W = el.clientWidth, H = Math.min(380, Math.max(260, W * 0.75)), m = { t: 10, r: 14, b: 42, l: 46 };
+    el.replaceChildren();
+    const tip = SW.tip(el);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Izkliedes diagramma: Instron E_S pret Metrum E_DIC');
+    const hi = Math.ceil(d3.max(rows, (r) => Math.max(r.es, r.ed)) + 1);
+    const x = d3.scaleLinear().domain([0, hi]).range([m.l, W - m.r]).nice();
+    const y = d3.scaleLinear().domain(x.domain()).range([H - m.b, m.t]);
+    const nt = Math.max(3, Math.floor(W / 80));
+    svg.append('g').attr('class', 'sw-gridline').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(nt).tickSize(-(H - m.t - m.b)));
+    svg.append('g').attr('class', 'sw-gridline').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(nt).tickSize(-(W - m.l - m.r)));
+    svg.append('text').attr('class', 'sw-axis-label').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('Metrum E_DIC, GPa');
+    svg.append('text').attr('class', 'sw-axis-label').attr('transform', `translate(12,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Instron E_S, GPa');
+    const [d0, d1] = x.domain();
+    svg.append('line').attr('x1', x(d0)).attr('y1', y(d0)).attr('x2', x(d1)).attr('y2', y(d1))
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '5 4');
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.ed)).attr('cy', (r) => y(r.es)).attr('r', 5)
+      .style('fill', (r) => SW.color(SW.famIdx(r.family))).style('stroke', 'var(--color-panel)').style('stroke-width', 2)
+      .on('pointermove', (ev, r) => tip.show(ev, [[r.specimen], ['Sērija', r.series], ['Sesija', r.session], ['E_DIC', SW.fmt(r.ed) + ' GPa'], ['E_S', SW.fmt(r.es) + ' GPa'], ['E_S / E_DIC', SW.fmt(r.es / r.ed)]]))
+      .on('pointerleave', () => tip.hide());
+  });
+</script>
+
+<script>
+  // MOR pa sērijām
+  dash.draw('mor', (el) => {
+    const st = dash.data('static');
+    if (!SW.ready(el, st)) return;
+    const rows = st.data.map((r) => ({ ...r, mor: SW.num(r.MOR_MPa) })).filter((r) => isFinite(r.mor));
+    const series = d3.groupSort(rows, (g) => -d3.median(g, (r) => r.mor), (r) => r.series);
+    el.replaceChildren();
+    const tip = SW.tip(el);
+    const probe = d3.select(el).append('svg').attr('width', 0).attr('height', 0);
+    const lw = d3.max(series, (s) => { const t = probe.append('text').attr('class', 'sw-axis-label').text(s); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 80;
+    probe.remove();
+    const W = el.clientWidth, row = 26, m = { t: 6, r: 14, b: 36, l: Math.min(lw + 12, W * 0.5) };
+    const H = m.t + m.b + row * series.length;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Lieces stiprība R_m pa sērijām');
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.mor) * 1.05]).range([m.l, W - m.r]).nice();
+    const y = d3.scaleBand().domain(series).range([m.t, H - m.b]).padding(0.3);
+    svg.append('g').attr('class', 'sw-gridline').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - m.l) / 70))).tickSize(-(H - m.t - m.b)));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('class', 'sw-axis-label').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('R_m, MPa');
+    const med = d3.rollups(rows, (g) => d3.median(g, (r) => r.mor), (r) => r.series);
+    svg.append('g').selectAll('line').data(med).join('line')
+      .attr('x1', ([, v]) => x(v)).attr('x2', ([, v]) => x(v))
+      .attr('y1', ([s]) => y(s)).attr('y2', ([s]) => y(s) + y.bandwidth())
+      .style('stroke', 'var(--color-fg-muted)').style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.mor)).attr('cy', (r) => y(r.series) + y.bandwidth() / 2).attr('r', 5)
+      .style('fill', (r) => SW.color(SW.famIdx(r.family))).style('stroke', 'var(--color-panel)').style('stroke-width', 2)
+      .on('pointermove', (ev, r) => tip.show(ev, [[r.specimen], ['Sērija', r.series], ['R_m', SW.fmt(r.mor, 1) + ' MPa'], ['Fmax', SW.fmt(SW.num(r.Fmax_N), 0) + ' N']]))
+      .on('pointerleave', () => tip.hide());
+  });
+</script>
+
+<script>
+  // MAC kopsavilkums
+  dash.draw('mac', (el) => {
+    const st = dash.data('mac_summary');
+    if (!SW.ready(el, st)) return;
+    const rows = st.data.map((r) => ({ ...r, v: SW.num(r.MAC_median), n: SW.num(r.n), ns: SW.num(r.n_strong) }));
+    el.replaceChildren();
+    const tip = SW.tip(el);
+    const probe = d3.select(el).append('svg').attr('width', 0).attr('height', 0);
+    const lw = d3.max(rows, (r) => { const t = probe.append('text').attr('class', 'sw-axis-label').text(r.mode); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 90;
+    probe.remove();
+    const W = el.clientWidth, row = 28, m = { t: 6, r: 52, b: 30, l: Math.min(lw + 12, W * 0.45) };
+    const H = m.t + m.b + row * rows.length;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'MAC mediāna pēc modas tipa');
+    const x = d3.scaleLinear().domain([0, 1]).range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(rows.map((r) => r.mode)).range([m.t, H - m.b]).padding(0.3);
+    svg.append('g').attr('class', 'sw-gridline').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H - m.t - m.b)));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call((g) => g.select('.domain').remove());
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', m.l).attr('y', (r) => y(r.mode)).attr('height', y.bandwidth())
+      .attr('width', (r) => Math.max(0, x(r.v) - m.l)).attr('rx', 4)
+      .style('fill', (r) => r.v >= 0.8 ? SW.color(0) : 'var(--cds-chart-muted)')
+      .on('pointermove', (ev, r) => tip.show(ev, [[r.mode], ['MAC mediāna', SW.fmt(r.v, 3)], ['Failu skaits', String(r.n)], ['MAC ≥ 0.8', `${r.ns} (${d3.format('.0%')(r.ns / r.n)})`]]))
+      .on('pointerleave', () => tip.hide());
+    svg.append('line').attr('x1', x(0.8)).attr('x2', x(0.8)).attr('y1', m.t).attr('y2', H - m.b)
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '5 4');
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'sw-axis-label')
+      .attr('x', W - m.r + 6).attr('y', (r) => y(r.mode) + y.bandwidth() / 2).attr('dy', '0.35em')
+      .text((r) => `${r.ns}/${r.n}`);
+  });
+</script>
+
+<script>
+  // f2/f1
+  dash.draw('ratio', (el) => {
+    const st = dash.data('freq_ratio');
+    if (!SW.ready(el, st)) return;
+    const rows = st.data.map((r) => ({ ...r, v: SW.num(r.ratio) })).filter((r) => isFinite(r.v));
+    const series = d3.groupSort(rows, (g) => d3.mean(g, (r) => r.v), (r) => r.series);
+    el.replaceChildren();
+    const tip = SW.tip(el);
+    const probe = d3.select(el).append('svg').attr('width', 0).attr('height', 0);
+    const lw = d3.max(series, (s) => { const t = probe.append('text').attr('class', 'sw-axis-label').text(s); const w = t.node().getComputedTextLength(); t.remove(); return w; }) || 90;
+    probe.remove();
+    const W = el.clientWidth, row = 28, m = { t: 18, r: 16, b: 34, l: Math.min(lw + 12, W * 0.5) };
+    const H = m.t + m.b + row * series.length;
+    const EB = 2.757;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Otrās un pirmās lieces modas frekvenču attiecība pa sērijām');
+    const x = d3.scaleLinear().domain([Math.min(2.1, d3.min(rows, (r) => r.v) - 0.05), 2.85]).range([m.l, W - m.r]);
+    const y = d3.scaleBand().domain(series).range([m.t, H - m.b]).padding(0.3);
+    svg.append('g').attr('class', 'sw-gridline').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - m.l) / 70))).tickFormat(d3.format('.1f')).tickSize(-(H - m.t - m.b)));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickSize(0)).call((g) => g.select('.domain').remove());
+    svg.append('text').attr('class', 'sw-axis-label').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('f₂ / f₁');
+    svg.append('line').attr('x1', x(EB)).attr('x2', x(EB)).attr('y1', m.t - 4).attr('y2', H - m.b)
+      .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1.5).style('stroke-dasharray', '5 4');
+    svg.append('text').attr('class', 'sw-axis-label').attr('x', x(EB)).attr('y', m.t - 7).attr('text-anchor', 'end').text('Eulera–Bernulli 2.757');
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.v)).attr('cy', (r) => y(r.series) + y.bandwidth() / 2).attr('r', 5)
+      .style('fill', SW.color(0)).style('stroke', 'var(--color-panel)').style('stroke-width', 2)
+      .on('pointermove', (ev, r) => tip.show(ev, [[r.specimen], ['Sērija', r.series], ['f₁', SW.fmt(SW.num(r.f1_Hz), 1) + ' Hz'], ['f₂', SW.fmt(SW.num(r.f2_Hz), 1) + ' Hz'], ['f₂ / f₁', SW.fmt(r.v, 3)]]))
+      .on('pointerleave', () => tip.hide());
+  });
+</script>
+
+<script>
+  // Problēmu tabula
+  dash.draw('issues', (tb) => {
+    const st = dash.data('issues');
+    tb.replaceChildren();
+    if (st.status !== 'ok') return;
+    const kind = (s) => s === 'Atrisināts' ? 'ok' : (/Jālabo|Jāpārstrādā/.test(s) ? 'bad' : 'warn');
+    st.data.forEach((r) => {
+      const tr = document.createElement('tr');
+      [r.id, r.area, r.issue].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
+      const td = document.createElement('td');
+      const b = document.createElement('span'); b.className = 'sw-badge'; b.dataset.k = kind(r.status); b.textContent = r.status;
+      td.append(b); tr.append(td);
+      tb.append(tr);
+    });
+  });
+</script>
+
+<script>
+  // Nākamie soļi no paraugu reģistra
+  dash.draw('steps', () => {
+    const st = dash.data('steps');
+    document.getElementById('sw-steps').replaceChildren(...st.data.map((r) => {
+      const li = document.createElement('li'), b = document.createElement('b');
+      b.textContent = r.step + '. ';
+      li.append(b, `${r.what} (${r.who})`);
+      return li;
+    }));
+  });
+</script>
