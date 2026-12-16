@@ -102,7 +102,7 @@
   <div class="sw-grid2">
     <section class="sw-card" id="sw-es-edic" data-embeddable>
       <h2 class="sw-h2">Instron E_S pret Metrum E_DIC</h2>
-      <p class="sw-sub">Instron mēra kopējo izlieci (liece + bīde), Metrum — tīro lieci starp slodzes punktiem. Punkti zem diagonāles nozīmē, ka bīdes ieguldījums samazina E_S. Rādīti tikai derīgie paraugi. Papeles un balsas vērtības (16.02.) ir aizdomīgi augstas: dinamiskais E ir ≈ 9–11 GPa, jāpārbauda balstu attālums.</p>
+      <p class="sw-sub">Instron mēra kopējo izlieci (liece + bīde), Metrum — tīro lieci starp slodzes punktiem. Punkti zem diagonāles nozīmē, ka bīdes ieguldījums samazina E_S. Rādīti tikai derīgie paraugi.</p>
       <ul class="sw-legend" aria-label="Leģenda">
         <li><i class="sw-sw" data-fam="0"></i>Apse + bērza saplāksnis</li>
         <li><i class="sw-sw" data-fam="1"></i>Papele + bērza saplāksnis</li>
@@ -115,7 +115,7 @@
 
     <section class="sw-card" id="sw-mor" data-embeddable>
       <h2 class="sw-h2">Lieces stiprība R_m pa sērijām</h2>
-      <p class="sw-sub">R_m = F·180/(b·t²), MPa, ar izmēriem no paraugu reģistra. Katrs punkts ir paraugs, svītra — mediāna. Rādīti visi sabrukuma testi.</p>
+      <p class="sw-sub">R_m = F·L/(b·t²), MPa; L = 180 mm, 16.02. testos 150 mm; b un t no paraugu reģistra. Katrs punkts ir paraugs, svītra — mediāna. Rādīti visi sabrukuma testi.</p>
       <ul class="sw-legend" aria-label="Leģenda">
         <li><i class="sw-sw" data-fam="0"></i>Apse + bērza saplāksnis</li>
         <li><i class="sw-sw" data-fam="1"></i>Papele + bērza saplāksnis</li>
@@ -125,6 +125,15 @@
       <div class="sw-chart dash-skeleton" data-draw="mor" data-source="static" style="min-height:320px"></div>
     </section>
   </div>
+
+  <section class="sw-card" id="sw-static">
+    <h2 class="sw-h2">Statiskā liece pa sērijām</h2>
+    <p class="sw-sub">Vidējais ± standartnovirze. E_S — Instron (liece + bīde), E_DIC — Metrum (tīrā liece). 17.02. testi (2.2-E-10-1 un -2) nav iekļauti, jo jāpārbauda to balstu attālums.</p>
+    <div class="sw-tablewrap"><table class="sw-table">
+      <thead><tr><th>Sērija</th><th class="sw-c">n</th><th class="sw-c">R_m, MPa</th><th class="sw-c">E_S, GPa</th><th class="sw-c">E_DIC, GPa</th><th>Piezīme</th></tr></thead>
+      <tbody data-draw="static_summary"></tbody>
+    </table></div>
+  </section>
 
   <div class="sw-grid2">
     <section class="sw-card" id="sw-mac" data-embeddable>
@@ -465,6 +474,20 @@
       b.textContent = r.step + '. ';
       li.append(b, `${r.what} (${r.who})`);
       return li;
+    }));
+  });
+</script>
+
+<script>
+  dash.draw('static_summary', (tb) => {
+    tb.replaceChildren(...dash.data('static_summary').data.map((r) => {
+      const tr = document.createElement('tr');
+      ['series', 'n', 'Rm', 'ES', 'EDIC', 'note'].forEach((k) => {
+        const td = document.createElement('td'); td.textContent = r[k];
+        if (k !== 'series' && k !== 'note') td.className = 'sw-c';
+        tr.append(td);
+      });
+      return tr;
     }));
   });
 </script>

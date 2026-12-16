@@ -18,6 +18,11 @@ OUTPUT_DIR = REPO_ROOT / "outputs"
 L1_MM = 60.0   # attālums starp balstu un slodzes punktu
 L2_MM = 60.0   # attālums starp slodzes punktiem (Metrum LVDT zona)
 
+# Balstu attālums; visur slodzes punkti ir laiduma trešdaļās (L/3 + L/3 + L/3). Instron un 02_static_bending.py
+# rēķina ar 180 mm, tāpēc sesijām ar citu laidumu R_m jāreizina ar L/180, bet E un EI ar (L/180)^3.
+SPAN_MM = 180.0
+SESSION_SPAN_MM = {"2026-02-16": 150.0}   # SW, P, M (lietotāja norāde); trešdaļas apstiprina Metrum izlieces forma
+
 # Lineārā apgabala robežas moduļa aprēķinam (kā Excel lapās: 0.1–0.4 Fmax)
 FIT_LO, FIT_HI = 0.10, 0.40
 

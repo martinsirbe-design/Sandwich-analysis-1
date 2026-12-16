@@ -62,7 +62,7 @@ def main() -> None:
             "issues": rows(SRC / "data" / "issues.csv"),
             "steps": [{"step": r[1], "what": str(r[2]).rstrip("."), "who": r[3]}
                       for r in ws.iter_rows(min_row=2, values_only=True) if r[1]]}
-    for n in ("mac_summary", "freq_ratio", "coverage"):
+    for n in ("mac_summary", "freq_ratio", "coverage", "static_summary"):
         data[n] = rows(OUT / f"{n}.csv")
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     body = (SRC / "template.html").read_text(encoding="utf-8")

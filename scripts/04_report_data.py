@@ -15,7 +15,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from sandwich.config import OUTPUT_DIR  # noqa: E402
+from sandwich.config import OUTPUT_DIR, SESSION_SPAN_MM, SPAN_MM  # noqa: E402
 from sandwich import naming  # noqa: E402
 
 OUT = OUTPUT_DIR / "report"
@@ -27,8 +27,8 @@ SERIES = {  # reģistra sērija -> (grupa, nosaukums atskaitē)
     "1.x-X-10": (f"Apse + {PLY}", "Apse 10 mm · šķidrā līme (X)"), "P-A": (f"Papele + {PLY}", "Papele 7 mm (P1–P4)"),
     "SW": (f"Balsa + {PLY}", "Balsa 6 mm (SW)"), "Balsa-B1": (f"Balsa + {PLY}", "Balsa 6 mm (B1)"),
     "1L10": (f"Apse + {FAB}", "1L10"), "M": (f"Apse + {FAB}", "M"), "UK-L-5": (f"Apse + {FAB}", "UK-L 5 mm"),
-    "UK-L-7.5": (f"Apse + {FAB}", "UK-L 7.5 mm"), "P-5": (f"Apse + {FAB}", "P-5 (lini, epoksīds)"),
-    "P-7.5": (f"Apse + {FAB}", "P-7.5 (lini, epoksīds)"), "Ozols": ("Ozols", "Ozols")}
+    "UK-L-7.5": (f"Apse + {FAB}", "UK-L 7.5 mm"), "P-5": (f"Apse + {FAB}", "P-5 (indikatīvi)"),
+    "P-7.5": (f"Apse + {FAB}", "P-7.5 (indikatīvi)"), "Ozols": ("Ozols", "Ozols")}
 
 
 def load_registry() -> dict[str, tuple[str, float | None, float | None]]:
@@ -55,28 +55,61 @@ def series_of(spec: str, session: str | None = None) -> tuple[str, str]:
 
 
 def static_table() -> pd.DataFrame:
+    """Visi 4-punktu lieces testi vienādi: izmēri no reģistra, sesijas laidums, Metrum piesaiste pēc kanoniskā ID."""
     df = pd.read_csv(OUTPUT_DIR / "static_bending.csv")
-    df = df[df["specimen_id"].notna() & (df["specimen_id"] != "nan")]
-    df = df.sort_values("Fmax_N").drop_duplicates(["session", "specimen_id"], keep="last")
-    fam_ser = df["specimen_id"].map(series_of)
+    noname = df["specimen"].isna() & (df["session"] == "2026-01-22") & df["Fmax_N"].between(1252, 1253)
+    df.loc[noname, "specimen_id"] = "2.2-A-5-5-1 kluda"          # Instron rinda bez nosaukuma (Metrum 1253.6 N)
+    df = df[df["specimen_id"].notna() & (df["specimen_id"] != "nan")].copy()
+    df["id"] = [naming.canonical_id(s)[0] for s in df["specimen_id"]]
+    df = df.sort_values("Fmax_N").drop_duplicates(["session", "id"], keep="last").drop(columns=["EI_Nmm2", "r2"])
+
+    met = pd.read_csv(OUTPUT_DIR / "metrum_EI.csv")
+    met = met[met["specimen_id"].notna() & (met["Fmax_N"] > 5)].copy()    # 2.2E-22 nav slogots
+    met["id"] = [naming.canonical_id(s)[0] for s in met["specimen_id"]]
+    met = met.drop_duplicates(["session", "id"], keep="last")[["session", "id", "EI_Nmm2", "r2", "Fmax_N"]]
+    df = df.merge(met.rename(columns={"Fmax_N": "Fmax_metrum"}), on=["session", "id"], how="left")
+    bad = df["Fmax_metrum"].notna() & ((df["Fmax_metrum"] / df["Fmax_N"] - 1).abs() > 0.05)
+    if bad.any():
+        print("Fmax nesakrīt Instron / Metrum:\n", df.loc[bad, ["session", "id", "Fmax_N", "Fmax_metrum"]])
+
+    miss = [i for i in df["id"] if i not in REG or not REG[i][1] or not REG[i][2]]
+    if miss:
+        raise SystemExit(f"nav izmēru reģistrā: {miss}")
+    b = np.array([REG[i][1] for i in df["id"]], float)
+    t = np.array([REG[i][2] for i in df["id"]], float)
+    df["span_mm"] = df["session"].map(SESSION_SPAN_MM).fillna(SPAN_MM)
+    f3 = (df["span_mm"] / SPAN_MM) ** 3
+    df["MOR_MPa"] = df["Fmax_N"] * df["span_mm"] / (b * t ** 2)
+    df["E_S_GPa"] = df["E_auto_GPa"] * df["b_mm"] * df["t_mm"] ** 3 / (b * t ** 3) * f3
+    df["E_DIC_GPa"] = 12 * df["EI_Nmm2"] / (b * t ** 3) / 1e3 * f3
+    fam_ser = df["id"].map(series_of)
     df["family"] = [f for f, _ in fam_ser]
     df["series"] = [s for _, s in fam_ser]
-    # Instron failos vietām ir nepareizi b, t (P3, P-5-1, 1.3-X-10-1) -> visu pārrēķina ar reģistra izmēriem
-    dims = [REG.get(naming.canonical_id(s)[0], (None, None, None))[1:] for s in df["specimen_id"]]
-    b = np.array([d[0] or np.nan for d in dims], float)
-    t = np.array([d[1] or np.nan for d in dims], float)
-    if np.isnan(b * t).any():
-        raise SystemExit(f"nav izmēru reģistrā: {list(df['specimen_id'][np.isnan(b * t)])}")
-    k = (df["b_mm"] * df["t_mm"] ** 3).to_numpy() / (b * t ** 3)
-    df["MOR_MPa"] = df["Fmax_N"] * 180 / (b * t ** 2)
-    df["E_auto_GPa"] *= k
-    df["E_DIC_GPa"] *= k
-    ok = (df["r2"] >= 0.99) & df["E_DIC_GPa"].between(0.5, 40) & (df["Fmax_N"] > 100)
-    df["quality"] = np.where(ok, "derīgs", "jāpārbauda")
-    out = df[["session", "specimen_id", "family", "series", "Fmax_N", "MOR_MPa",
-              "E_auto_GPa", "E_DIC_GPa", "r2", "quality"]].rename(columns={
-        "specimen_id": "specimen", "E_auto_GPa": "E_S_GPa"})
+    ok = (df["r2"] >= 0.99) & df["E_DIC_GPa"].between(0.5, 25)
+    df["quality"] = np.where(df["id"].str.startswith("P-"), "indikatīvs", np.where(ok, "derīgs", "jāpārbauda"))
+    df = df.rename(columns={"id": "specimen", "specimen": "file_name", "E_auto_GPa": "E_instron_GPa"})
+    df = df.sort_values(["session", "specimen"])
+    df[["session", "specimen", "span_mm", "Fmax_N", "E_instron_GPa", "b_mm", "t_mm", "EI_Nmm2", "r2", "quality"]].to_csv(
+        OUTPUT_DIR / "static_inputs.csv", index=False)             # ievade reģistra lapai 'Statika'
+    out = df[["session", "specimen", "family", "series", "span_mm", "Fmax_N", "MOR_MPa", "E_S_GPa", "E_DIC_GPa", "r2",
+              "quality"]]
     return out.round({"Fmax_N": 1, "MOR_MPa": 2, "E_S_GPa": 2, "E_DIC_GPa": 2, "r2": 4})
+
+
+def static_summary(st: pd.DataFrame) -> pd.DataFrame:
+    """Vidējais ± standartnovirze pa sērijām; 'jāpārbauda' testi nav iekļauti."""
+    rows = []
+    st = st[st["quality"] != "jāpārbauda"].copy()
+    st.loc[st["specimen"].str.startswith("P-5-"), ["E_S_GPa", "E_DIC_GPa"]] = np.nan   # Fmax ≈ 10 N, E nav nosakāms
+    for ser, g in st.groupby("series"):
+        e = g["E_DIC_GPa"].dropna()
+        ms = lambda s, d: f"{s.mean():.{d}f} ± {s.std():.{d}f}" if s.notna().sum() > 1 else "—"  # noqa: E731
+        rows.append({"series": ser, "n": len(g), "Rm": ms(g["MOR_MPa"], 1),
+                     "ES": ms(g["E_S_GPa"], 1), "EDIC": ms(e, 1), "n_dic": len(e),
+                     "note": "indikatīvi" if (g["quality"] == "indikatīvs").all() else
+                     (f"laidums {g['span_mm'].iloc[0]:.0f} mm" if g["span_mm"].iloc[0] != SPAN_MM else ""),
+                     "sort": g["MOR_MPa"].mean()})
+    return pd.DataFrame(rows).sort_values("sort", ascending=False).drop(columns="sort")
 
 
 def mac_tables() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -147,6 +180,7 @@ def coverage(static: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     st = static_table(); st.to_csv(OUT / "static_bending.csv", index=False)
+    ss = static_summary(st); ss.to_csv(OUT / "static_summary.csv", index=False); print(ss.to_string(index=False))
     summ, pts = mac_tables(); summ.to_csv(OUT / "mac_summary.csv", index=False); pts.to_csv(OUT / "mac_points.csv", index=False)
     fr = freq_ratio(); fr.to_csv(OUT / "freq_ratio.csv", index=False)
     cov = coverage(st); cov.to_csv(OUT / "coverage.csv", index=False)

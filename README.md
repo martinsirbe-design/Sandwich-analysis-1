@@ -58,4 +58,6 @@ reģistra izmēriem un Instron izejas failiem; sijas nosaukums tiek pārbaudīts
 kopija tiek saglabāta). Slāņu modelis (`scripts/06_registry_update_20261216.py`): saplākšņa slānis 1.4 mm, līmes papīrs
 0.2 mm, presējot visi slāņi deformējas proporcionāli, k = t izmērītais / t nominālais. P-5 un P-7.5 materiāli
 (`scripts/07_registry_update_20261216b.py`) ir no Y. Veselova bakalaura darba.
+Statiskā liece: 180 mm laidums, 16.02.2026 (SW, P, M) 150 mm (`config.SESSION_SPAN_MM`), slodzes punkti trešdaļās;
+rezultāti reģistra lapās „Statika” un „Statika pa sērijām” (`scripts/10_registry_static.py`). P-5/P-7.5 ir indikatīvas.
 **UK-L sērija ir izslēgta no analīzes** (izcelsme nav droši zināma; `scripts/09_registry_exclude_ukl.py`).
