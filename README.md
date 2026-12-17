@@ -67,3 +67,8 @@ rezultāti reģistra lapās „Statika” un „Statika pa sērijām” (`script
 `ansys/sandwich_4pt.inp` — 2D APDL modelis (4-punktu liece un pašfrekvences, vaļējas vai salīmētas serdes kubiņu šuves).
 Viena sija: Ansys Mechanical APDL → File → Read Input from…; visas sērijas: `python ansys/run_ansys.py` (vajadzīga licence, RTU VPN).
 Rezultāti nonāk `report/data/ansys/`; skaidrojums pa soļiem ir atskaitē (`python scripts/08_build_report.py`).
+
+## Publikācijas aprēķini
+
+`scripts/16_damping.py` — zuduma koeficients η (pusjauda + SDOF pārbaude) un E_dyn, κG, bīdes enerģijas daļa φ no Timošenko sijas;
+`scripts/17_paper_stats.py` — sēriju salīdzinājums, dinamika pret statiku, korelācijas. Rezultāti: `report/data/paper/`.
