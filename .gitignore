@@ -14,3 +14,6 @@ registry/*.bak.xlsx
 
 # atskaites rokas tabulas
 !report/data/
+
+# literatūras PDF (autortiesības) — tikai lokāli
+References/
