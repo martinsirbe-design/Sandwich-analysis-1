@@ -10,6 +10,7 @@ Kods tos tikai lasa.
 ## Dokumentācija
 - [docs/01_datu_inventarizacija.md](docs/01_datu_inventarizacija.md) — kas ir datos, testu sesijas, atrastās kļūdas, ieteicamā struktūra
 - [docs/02_analizes_scenariji.md](docs/02_analizes_scenariji.md) — tālākās analīzes scenāriji un secība
+- [docs/03_publikacija.md](docs/03_publikacija.md) — publikācijas apraksts latviski: hipotēze, metodes, rezultāti, attēlu un tabulu avoti
 
 ## Struktūra
 ```
@@ -73,4 +74,4 @@ Rezultāti nonāk `report/data/ansys/`; skaidrojums pa soļiem ir atskaitē (`py
 `scripts/16_damping.py` — zuduma koeficients η (pusjauda + SDOF pārbaude) un E_dyn, κG, bīdes enerģijas daļa φ no Timošenko sijas;
 `scripts/17_paper_stats.py` — sēriju salīdzinājums, dinamika pret statiku, korelācijas. Rezultāti: `report/data/paper/`.
 `scripts/18_literature_check.py` — balsas rezultāti pret publicētiem bīdes slāpēšanas datiem (Monti u. c. 2017).
-`scripts/19_core_thickness.py` — serdes biezuma ietekme vienas plēves apses sērijās (tendences pa paneļu vidējiem, Pīrsona matrica `core_thickness_corr.png`).
+`scripts/19_core_thickness.py` — serdes biezuma ietekme vienas plēves apses sērijās (tendences pa paneļu vidējiem, Pīrsona matrica `core_thickness_corr.png`, η pret φ pēc biezuma `core_thickness_eta_phi.png`, A5/A7.5 pret A10 starpības).

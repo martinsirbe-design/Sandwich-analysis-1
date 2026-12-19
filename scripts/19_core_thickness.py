@@ -85,6 +85,60 @@ def main():
     # E_dyn pret E_DIC tās pašas sijas — pārbaude, vai biezuma efekts abos vienāds
     print("\nE_DIC/E_dyn pa biezumiem:", (lm.groupby("hc")["EDIC"].mean() / ds.groupby("hc")["E_dyn"].mean()).round(3).to_dict())
     matrix(ds, lm)
+    contrasts(ds, lm)
+    eta_phi_figure(ds)
+
+
+def welch(a, b):
+    va, vb = a.var(ddof=1) / len(a), b.var(ddof=1) / len(b)
+    df = (va + vb) ** 2 / (va**2 / (len(a) - 1) + vb**2 / (len(b) - 1)); d, se = a.mean() - b.mean(), np.sqrt(va + vb)
+    q = stats.t.ppf(0.975, df)
+    return d, d - q * se, d + q * se, 2 * stats.t.sf(abs(d / se), df)
+
+
+def contrasts(ds, lm):
+    """A5−A10 un A7.5−A10 pa paneļu vidējiem; E_S/E_DIC pie A5 pret 1; sagaidāmās η izmaiņas no φ."""
+    print("\nStarpības pa paneļu vidējiem (Velčs), [d, lo, hi, p]:")
+    for y, d in (("E_dyn", ds), ("EDIC", lm), ("ES", lm)):
+        g = d.groupby(["hc", "set"])[y].mean()
+        for a in (5.0, 7.5):
+            print(f"  {y} A{a:g}−A10:", np.round(welch(g.loc[a].values, g.loc[10.0].values), 3))
+    g = lm.groupby(["hc", "set"])["ES_EDIC"].mean().loc[5.0]
+    print("  E_S/E_DIC A5 paneļi:", g.round(3).tolist(), "vid.", round(g.mean(), 3), "95 % TI", np.round(stats.t.interval(0.95, len(g) - 1, g.mean(), stats.sem(g)), 3))
+    k = (ETA_S - ETA_B) * 100                                                       # η (%) uz 1 % φ
+    for nm, d, ph, et in (("B1 īsās", ds[ds["length"] == "short"], "phi1", "eta1"), ("B1 garās", ds[ds["length"] == "long"], "phi1", "eta1"),
+                          ("B2 īsās", ds[ds["length"] == "short"], "phi2", "eta2")):
+        m = d.groupby("hc")[[ph, et]].mean()
+        print(f"  {nm}: Δφ 5→10 = {m[ph].iloc[-1] - m[ph].iloc[0]:.2f} %, sagaidāmā Δη = {k / 100 * (m[ph].iloc[-1] - m[ph].iloc[0]):.3f} pp, izmērītā Δη = {m[et].iloc[-1] - m[et].iloc[0]:.3f} pp")
+
+
+def eta_phi_figure(ds):
+    """η B1 pret φ1 vienas plēves apsei: krāsa = serdes biezums, forma = sijas garums, līnija no 3.2 sadaļas."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    col = {5.0: "#84b9f3", 7.5: "#2370cd", 10.0: "#0e3d7e"}; mk = {"short": "o", "long": "^"}
+    d = ds.dropna(subset=["eta1"])
+    plt.rcParams.update({"font.family": "Arial", "font.size": 8})
+    fig, ax = plt.subplots(figsize=(3.5, 2.8), dpi=300)
+    x = np.linspace(0, 11, 50); ax.plot(x, ETA_B * 100 + (ETA_S - ETA_B) * x, color="#8c8c8c", lw=1.2, zorder=1)
+    for (h, L), g in d.groupby(["hc", "length"]):
+        ax.scatter(g["phi1"], g["eta1"], s=26, marker=mk[L], color=col[h], edgecolor="white", linewidth=0.8, zorder=3)
+    ax.set_xlim(0, 11); ax.set_ylim(0.7, 1.3)
+    ax.set_xlabel("Shear share φ in B1, %"); ax.set_ylabel("Loss factor η in B1, %")
+    ax.grid(axis="y", color="#e6e6e6", lw=0.6); ax.set_axisbelow(True)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color("#8c8c8c")
+    ax.tick_params(colors="#4d4d4d", length=2)
+    hs = [Line2D([], [], ls="", marker="s", color=col[h], ms=5, label=f"{h:g} mm core") for h in col]
+    hs += [Line2D([], [], ls="", marker=mk[L], color="#4d4d4d", mfc="none", ms=5, label=lab) for L, lab in (("short", "L ≈ 235 mm"), ("long", "L ≈ 470 mm"))]
+    hs += [Line2D([], [], color="#8c8c8c", lw=1.2, label="aspen line, Section 3.2")]
+    ax.legend(handles=hs, loc="lower right", frameon=False, fontsize=6.5, ncol=2, handletextpad=0.3, columnspacing=0.8)
+    fig.tight_layout(); fig.savefig(OUT / "core_thickness_eta_phi.png", facecolor="white"); plt.close(fig)
 
 
 def matrix(ds, lm):
