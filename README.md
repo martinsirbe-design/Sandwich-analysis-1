@@ -73,3 +73,4 @@ Rezultāti nonāk `report/data/ansys/`; skaidrojums pa soļiem ir atskaitē (`py
 `scripts/16_damping.py` — zuduma koeficients η (pusjauda + SDOF pārbaude) un E_dyn, κG, bīdes enerģijas daļa φ no Timošenko sijas;
 `scripts/17_paper_stats.py` — sēriju salīdzinājums, dinamika pret statiku, korelācijas. Rezultāti: `report/data/paper/`.
 `scripts/18_literature_check.py` — balsas rezultāti pret publicētiem bīdes slāpēšanas datiem (Monti u. c. 2017).
+`scripts/19_core_thickness.py` — serdes biezuma ietekme vienas plēves apses sērijās (tendences pa paneļu vidējiem, Pīrsona matrica `core_thickness_corr.png`).
