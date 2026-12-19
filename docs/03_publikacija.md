@@ -4,11 +4,11 @@
 **Autori:** Martins Irbe, Andrejs Pupurs (Rīgas Tehniskā universitāte)
 **Paredzētais žurnāls:** Journal of Sandwich Structures & Materials
 **Finansējums:** projekts „Innovations, methodologies and recommendations for the development and management of the sports industry in Latvia” (VPP-IZM-Sports-2023/1-0001)
-**Statuss:** manuskripta melnraksts (angļu valodā) ir Claude dokumentā: <https://claude.ai/artifact/BHf6T17vXqMKu1gVejc4ma>; šis fails ir tā kopsavilkums latviski un saikne ar repozitorija aprēķiniem.
+**Statuss:** manuskripta melnraksts (angļu valodā) ir Claude dokumentā: <https://claude.ai/artifact/BHf6T17vXqMKu1gVejc4ma>; Word versija `report/manuscript/Irbe_Pupurs_hybrid_aspen_damping.docx`. Šis fails ir tā kopsavilkums latviski un saikne ar repozitorija aprēķiniem.
 
 ## 1. Ideja un hipotēze
 
-Balsa ir ierastā koka serde vieglajos sendvičos, taču tās piegāde ir koncentrēta (ap 90 % no Ekvadoras). Daudzos lietojumos — mēbelēs, iekšdares paneļos, transportlīdzekļu grīdās, iekārtu korpusos — masa ir mazāk svarīga nekā vibrāciju komforts, cena un vietēja izejviela. Ātraudzīgā hibrīdapse (*Populus tremula* × *P. tremuloides*) ir šādu lietojumu kandidāte.
+Balsa ir ierastā koka serde vieglajos sendvičos, taču tās piegāde ir koncentrēta: vairāk nekā 90 % starptautiski tirgotās balsas eksportē Ekvadora, un vēja turbīnu lāpstiņu pieprasījums 2020. gadā palielināja Ekvadoras balsas eksportu līdz ~570 milj. USD (+50 % pret 2019; Forest Trends 2022). Daudzos lietojumos — mēbelēs, iekšdares paneļos, transportlīdzekļu grīdās, iekārtu korpusos — masa ir mazāk svarīga nekā vibrāciju komforts, cena un vietēja izejviela. Ātraudzīgā hibrīdapse (*Populus tremula* × *P. tremuloides*) ir šādu lietojumu kandidāte.
 
 Sendviča zuduma koeficients ir daļu zuduma koeficientu vidējais, svērts ar deformācijas enerģiju. Koksnē bīdes zudumi ir lielāki nekā aksiālie, tāpēc izmērītais η ir atkarīgs ne tikai no serdes materiāla, bet arī no tā, cik lielu modālās enerģijas daļu serde uzņem bīdē (φ). Taisnīgs serdes salīdzinājums prasa zināt φ.
 
@@ -19,15 +19,15 @@ Sendviča zuduma koeficients ir daļu zuduma koeficientu vidējais, svērts ar d
 2. Validēt dinamisko stingumu pret statisko 4 punktu lieci.
 3. Noteikt, kā apses serdes biezums ietekmē blīvumu, stingumu, stiprību un slāpēšanu.
 
-Fokuss — pilnībā koka sendvičs no vietējiem resursiem (Latvijas bērza finieris un hibrīdapse). Linšķiedras–epoksīda ārējās kārtas ir tikai alternatīva.
+Fokuss — pilnībā koka sendvičs no vietējiem resursiem (Latvijas bērza finieris un hibrīdapse). Linšķiedras ārējo kārtu paraugi publikācijā nav iekļauti.
 
 ## 2. Materiāli
 
 - **Ārējās kārtas:** katrā pusē divi 1,4 mm bērza finieri — ārējais 0° (gar siju), iekšējais 90°.
-- **Serde:** šķiedras pa biezumu (gala koksne). Apses kluči 40 × 40 mm, balsas 25 × 50 mm, savā starpā nelīmēti.
+- **Serde:** šķiedras pa biezumu (gala koksne). Apses kluči 40 × 40 mm, balsas 25 × 50 mm, papeles 20 × 40 mm, savā starpā nelīmēti.
 - **Apses izcelsme:** 24 gadus veca plantācija Dienvidlatvijā (56°23′ N, 23°7.3′ E), īpašnieks AS „Latvijas Finieris”; pieci baļķi no vējgāzes kopšanas cirtes, 50 mm dēļi, žāvēti līdz 8–9 % mitrumam.
 - **Ražošana:** pēc „Latvijas Finieris” saplākšņa tehnoloģijas; testi laboratorijas apstākļos; paneļu mitrums atsevišķi nav mērīts.
-- **Līme:** fenola līmplēve (surfactor Germany GmbH), ar sveķiem piesūcināts papīrs, nomināli 0,2 mm, autoru novērtējums ~125 g/m² (marka netiek minēta). Šķidrā līme — fenola-formaldehīda sveķi ~180 g/m².
+- **Līme:** fenola līmplēve (surfactor Germany GmbH) — Riga Wood saplākšņa ražošanā izmantotais ar sveķiem piesūcinātais līmpapīrs (~125 g/m²), atsauce uz Riga Wood Plywood Handbook (2025). Šķidrā līme — fenola-formaldehīda sveķi ~180 g/m².
 
 | Sērija | Serde | Nom. serde, mm | Līme | Presēšana |
 |---|---|---|---|---|
@@ -39,19 +39,19 @@ Fokuss — pilnībā koka sendvičs no vietējiem resursiem (Latvijas bērza fin
 | Balsa | balsa | 6 | 1 plēve | 135 °C, 20 bar, 8,5 min |
 | Poplar | ātraudzīgā papele | 7 | 1 plēve | 135 °C, 20 bar, 8,5 min |
 
-Repozitorija apzīmējumi: A5 = `2.x-5`, A7.5 = `2.x-7.5`, A10 = `2.x-10`, A10-FF = `1.x-FF-10`, A10-X = `1.x-X-10`, Balsa = `SW` + `Balsa-B1`, Poplar = `P-A` (+ P4). Linšķiedras sērijas: `1L10`, `M`. UK-L izslēgta; P-5 / P-7.5 tikai orientējoši.
+Repozitorija apzīmējumi: A5 = `2.x-5`, A7.5 = `2.x-7.5`, A10 = `2.x-10`, A10-FF = `1.x-FF-10`, A10-X = `1.x-X-10`, Balsa = `SW` + `Balsa-B1`, Poplar = `P-A` (+ P4). Linšķiedras sērijas (`1L10`, `M`) publikācijā nav iekļautas. UK-L izslēgta; P-5 / P-7.5 tikai orientējoši.
 
 ## 3. Metodes
 
 **LDV (Polytec PSV-500-3D).** Ātruma diapazons 20 mm/s; paraugi iekārti auklās ~0,22L un 0,78L (1. modas mezgli 0,224L); akustiska ierosme ar skaļruni aiz parauga aizmugurējās plaknes, periodisks čirps; taisnstūra logs, bez vidējošanas, speckle tracking „Best”; frekvenču solis 0,25–5 Hz. Modas pieņemtas pie MAC ≥ 0,70 pret analītiskajām brīvi–brīvi formām.
 
-**Zuduma koeficients.** η no pusjaudas (−3 dB) joslas platuma; katra virsotne pārbaudīta ar SDOF aproksimāciju, virsotnes ar > 25 % starpību atmestas (paliek 51/54 B1, 26/37 B2, 17/38 T1).
+**Zuduma koeficients.** η no pusjaudas (−3 dB) joslas platuma; katra virsotne pārbaudīta ar SDOF aproksimāciju, virsotnes ar > 25 % starpību atmestas (bez linšķiedras sērijām paliek 45/47 B1, 24/30 B2, 14/35 T1).
 
 **Dinamiskais stingums un bīdes daļa.** Brīvi–brīvi Timošenko sija, Ritz metode: E_dyn un κG no f₁ un f₂ kopā (bez f₂ — sērijas mediānais κG). Tas pats risinājums dod φ katrai modai; η = η_b (1 − φ) + η_s φ.
 
-**Statika.** 4 punktu liece (EN 408 adaptācija), laidums 180 mm (150 mm balsai, papelei, M un divām A10 sijām). E_DIC no izliekuma starp slodzēm (video ekstensometrs, bez bīdes); E_S no traverses pārvietojuma (Instron, ar bīdi); R_m = FL/(bt²).
+**Statika.** 4 punktu liece (EN 408 adaptācija), laidums 180 mm (150 mm balsai, papelei un divām A10 sijām). E_DIC no izliekuma starp slodzēm (video ekstensometrs, bez bīdes); E_S no traverses pārvietojuma (Instron, ar bīdi); R_m = FL/(bt²).
 
-**Statistika.** Grupu attiecības — ģeometrisko vidējo attiecības ar Velča TI logaritmos. Serdes biezuma tendences un Pīrsona korelācijas — pa paneļu vidējiem (3 paneļi katram biezumam), jo sijas no viena paneļa nav neatkarīgas. Korekcija daudzkārtējiem salīdzinājumiem nav lietota.
+**Statistika.** Grupu attiecības — ģeometrisko vidējo attiecības ar Velča TI logaritmos. Serdes biezuma tendences — pa paneļu vidējiem (3 paneļi katram biezumam), jo sijas no viena paneļa nav neatkarīgas. Korekcija daudzkārtējiem salīdzinājumiem nav lietota.
 
 ## 4. Galvenie rezultāti
 
@@ -89,10 +89,7 @@ Interpretācija:
 - **Sajaukti faktori.** Paneļu līmenī biezums, L/t un φ mainās kopā (|r| ≥ 0,90), tāpēc korelācija tos neatdala; atdala sijas garums: īsajām r(η, biezums) = 0,76, garajām −0,24.
 - **2. moda.** η pieaugums (~1,1 procentpunkts) ir ~3 reizes lielāks par no φ sagaidāmo (~0,35); tas pats pārpalikums kā balsai, iespējams atbalstu zudumi (auklas pie 1. modas mezgliem). A10 izkliede liela (1,2–3,2 %).
 - **Stingums.** A5 stingrāks par A10 par 2,3 GPa (E_dyn TI 1,1–3,5; E_DIC 1,3–3,3), bet A7.5 un A10 neatšķiras — cēlonis nav pētīts.
-- **E_S/E_DIC = 1,02 pie A5** — bīde nevar dot > 1, bet no 1 neatšķiras mērījumu kļūdas robežās (TI 0,96–1,07).
 - **Dizainam:** 10 mm serde pret 5 mm pie vienāda garuma dod ~13 % vairāk slāpēšanas, bet masa uz laukumu +30 % un stiprība −38 %.
-
-**Linšķiedras alternatīva:** η B1 1,43 ± 0,07 % (1L10, L/t ≈ 24) un 1,52 % (M, L/t ≈ 14). 1L10 dinamiskais modulis par 47 % virs E_DIC (cēlonis nezināms), tāpēc linšķiedras sērijas validācijā un salīdzinājumos nav iekļautas.
 
 ## 5. Secinājumi (manuskripta versija)
 
@@ -105,6 +102,8 @@ Interpretācija:
 
 ## 6. Ierobežojumi
 
+(Linšķiedras sērijas no publikācijas izņemtas; to rezultāti paliek repozitorija datos.)
+
 - Tikai četri balsas un divi papeles paraugi; sijas no viena paneļa nav neatkarīgas.
 - Serdes biezums atšķiras starp sugām (balsa 6, papele 7, apse 5/7,5/10 mm).
 - Īso siju η balstās uz 4–7 frekvenču līnijām pusjaudas joslā; viens nevidējots spektrs, pieņemot plakanu skaņas spiedienu joslā; divās izšķirtspējās η sakrīt ~7 % robežās.
@@ -116,10 +115,9 @@ Interpretācija:
 | Manuskriptā | Saturs | Avots |
 |---|---|---|
 | Figure 1 | Sendviča shēma un paraugs | `References/Fig._sandwich_shematic_&_sample.png` (nav repozitorijā) |
-| Figure 2 | η pret φ (B1, B2), visas koka serdes | `report/data/paper/eta_phi.csv` ← `17_paper_stats.py` |
-| Figure 3 | E_dyn pret E_DIC | `report/data/paper/dyn_vs_static.csv` ← `17_paper_stats.py` |
+| Figure 2 | η pret φ (B1, B2), visas koka serdes | `eta_phi.csv` ← `17_paper_stats.py`; PNG `fig2_eta_phi.png` ← `20_manuscript_figures.py` |
+| Figure 3 | E_dyn pret E_DIC | `dyn_vs_static.csv` ← `17_paper_stats.py`; PNG `fig3_dyn_static.png` ← `20_manuscript_figures.py` |
 | Figure 4 | η B1 pret φ pēc biezuma un garuma | `report/data/paper/core_thickness_eta_phi.png` ← `19_core_thickness.py` |
-| Figure S1 | Pīrsona matrica pa paneļu vidējiem | `report/data/paper/core_thickness_corr.png`, `core_thickness_corr*.csv` |
 | Table 1 | Sērijas, līme, presēšana | reģistrs `registry/paraugu_registrs.xlsx` |
 | Table 2 | Sēriju dinamiskās īpašības | `series_dynamic.csv` ← `17_paper_stats.py` |
 | Table 3 | Līmes ietekme uz η | `specimens.csv` ← `17_paper_stats.py` |
@@ -131,12 +129,38 @@ Atkārtošana: `python scripts/16_damping.py`, tad `17_paper_stats.py`, `18_lite
 
 ## 8. Atvērtie jautājumi pirms iesniegšanas
 
-1. Līmplēves masa (~125 g/m²) ir autoru novērtējums; marku norādīt tikai ar ražotāja vai „Latvijas Finieris” atļauju. Ražotāja datu lapu necitē un neizmanto.
-2. Interešu konflikta deklarācija (plantācija pieder „Latvijas Finieris”, izmantota tā tehnoloģija), datu pieejamības paziņojums, korespondējošais autors, noformējums pēc žurnāla prasībām.
-3. Figure S1 — papildmateriālu failā.
+1. Līmplēves masa (~125 g/m²) citēta no Riga Wood Plywood Handbook; tās Table 2.1 dod fenola plēves 120–220 g/m² kā virsmas pārklājumus — jāpārliecinās, ka avots der līmpapīram. Ražotāja (surfactor) datu lapu necitē un neizmanto.
+2. Interešu konflikta un datu pieejamības paziņojumi ir uzmetumā (nav konflikta; dati pēc pieprasījuma), korespondējošais autors pēc noklusējuma M. Irbe — jāapstiprina; jāpievieno ORCID un, ja vajag, pateicības.
+4. Standartu versijas: ASTM E1876 [14] un EN 408 [16] vēl bez gada.
+5. [23] citēts par gaisa slāpēšanu kā sekundārs avots; oriģināls — Maheri, Adams, Hugon (2008), J Mater Sci 43: 6604–6618 (doi 10.1007/s10853-008-2694-y), citēt tikai pēc izlasīšanas.
+6. Atsauču stils (SAGE Vancouver) jāsalīdzina ar aktuālajām JSSM autoru instrukcijām.
+7. Figure 1 shēmā varētu atzīmēt finiera orientāciju (0°/90°) un kārtu biezumus.
+3. Pīrsona korelāciju matrica publikācijā netiek iekļauta (paliek repozitorijā kā `core_thickness_corr.png`).
 
 ## 9. Datu ierobežojumi publikācijā
 
 - Autoru nepublicētie hibrīdapses tīrkoksnes dati (MOE/MOR) publikācijā netiek iekļauti; apses īpašībām citē publicētus avotus.
 - Nedrošus datus neiekļauj (UK-L izslēgta, P-5 / P-7.5 tikai orientējoši).
 - Literatūras PDF (`References/`) nav repozitorijā autortiesību dēļ.
+
+## 10. E_S / E_DIC pie A5 un DIC trokšņi (pārbaude 2026-12-19)
+
+A5 attiecība E_S/E_DIC ≈ 1,02 publikācijā vairs netiek izcelta. Pārbaudīts, vai to rada virtuālo LVDT (DIC) troksnis:
+- Trokšņa mēri katram Metrum failam: LVDT atlikumi pret 2. kārtas izlieces līkni (relatīvi pret izlieces bultu) un M–κ taisnes atlikumi.
+- A5: troksnis ar attiecību nekorelē (r = −0,12); mazākā trokšņa puse dod 1,024, lielākā 1,015. Pieci tīrākie faili (rel. troksnis < 1 %) dod 0,99–1,01, izņemot 2.4-A5-5-2 (1,08).
+- Attiecību > 1 rada panelis 2.4-A5 (visas trīs sijas 1,06–1,08); bez tā A5 vidējais ir 1,003 ± 0,023 (n = 9).
+- 22.01. sesijā attiecības ir sistemātiski augstākas nekā 25.02. sesijā (A5 1,033 pret 1,006; A7.5 1,015 pret 0,928).
+- A10: tīrākie faili dod nedaudz augstāku attiecību (0,914 pret 0,887; r = −0,64).
+
+## 11. Pārskatīšana pēc manuskripta analīzes (2026-12-19)
+
+Analīzes ieteikumi (`report/manuscript/Manuskripta_analize_LV_web.docx`) ieviesti manuskriptā:
+- **Avoti pārbaudīti pilnajos tekstos** (`References/`): [6] Sargianis 2013 — η = 0,01–0,05 (balsa, priede); [19] Porter 2026 — infūzijas balsa 4,644 % (Elium) pret 1,592 % (epoksīds), 600 × 25 mm kuponi; [22] Garrido — G = 107 ± 15 un 127 ± 23 MPa istabas temperatūrā, 109 kg/m³; [5] Monti — 160 → 250 MPa, η 6 → 3 % līdz 5 kHz, η_c = 0,3403·f^−0,301. Visi sakrīt ar tekstu.
+- **[2]** USD 570 milj. attiecināts uz AIMA (kā ziņojumā); **Garrido** gads → 2021 (drukas gads, Crossref); atsauces SAGE Vancouver formātā.
+- **Metodes:** Tabula 1 papildināta ar izmērīto biezumu t un LDV paraugu skaitu un garumu; 2.1 — paneļu un siju izmēri; 2.2 — bez formas faila identificētās virsotnes (10/47 B1, 6/30 B2, 11/35 T1); 2.3 — sērijas mediānais κG lietots 17 no 47 paraugiem, φ ietver visu sijas bīdi; 2.4 — R_m un koeficienta 0,783 izcelsme; 2.5 — tiešie A5/A7.5 pret A10 salīdzinājumi.
+- **Rezultāti:** frekvences korekcija aprakstīta (bīdes daļa φ·η_s pārrēķināta uz 2 kHz abām serdēm); līmes rezultāts balstās uz trim paraugiem; E_DIC starpība 2,3 GPa — paneļu vidējie (tabulā siju vidējie); 4. attēlā A10 sija 2.2-E-10-2 ar κG 0,98 GPa (divreiz virs mediānas) dod φ ≈ 4 %; T1 neatkarīgs no serdes.
+- **Diskusija un ierobežojumi:** η_s nav pārnesams uz citām uzbūvēm; testu klimats nav reģistrēts; φ ir modeļa lielums; papeles zemākā stiprība nav skaidrota.
+- **Anotācija:** „in three specimens”; atslēgvārdi + end-grain core, modal strain energy; hipotēze precizēta (vienāds η pie vienādas φ); 3. mērķis pamatots.
+- **Paziņojumi:** Declaration of conflicting interests, Data availability, korespondējošais autors (uzmetums, jāapstiprina).
+- **Attēli:** Figure 2 — papele zaļa (#009e73), modu leģenda melna; Figure 3 — vidējās nobīdes līnija (+5,9 %); asis tumšas.
+- Nav ieviests: E_S/E_DIC = 1,02 pie A5 netiek izcelts (autoru lēmums, sk. 10. sadaļu).

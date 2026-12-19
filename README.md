@@ -75,3 +75,4 @@ Rezultāti nonāk `report/data/ansys/`; skaidrojums pa soļiem ir atskaitē (`py
 `scripts/17_paper_stats.py` — sēriju salīdzinājums, dinamika pret statiku, korelācijas. Rezultāti: `report/data/paper/`.
 `scripts/18_literature_check.py` — balsas rezultāti pret publicētiem bīdes slāpēšanas datiem (Monti u. c. 2017).
 `scripts/19_core_thickness.py` — serdes biezuma ietekme vienas plēves apses sērijās (tendences pa paneļu vidējiem, Pīrsona matrica `core_thickness_corr.png`, η pret φ pēc biezuma `core_thickness_eta_phi.png`, A5/A7.5 pret A10 starpības).
+`scripts/20_manuscript_figures.py` — Figure 2 un 3 kā PNG Word versijai; `scripts/21_word_manuscript.py` — Word manuskripts no Claude dokumenta XML (`report/manuscript/`).

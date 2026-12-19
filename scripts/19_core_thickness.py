@@ -132,8 +132,8 @@ def eta_phi_figure(ds):
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
-        ax.spines[s].set_color("#8c8c8c")
-    ax.tick_params(colors="#4d4d4d", length=2)
+        ax.spines[s].set_color("#1a1a1a"); ax.spines[s].set_linewidth(0.8)
+    ax.tick_params(colors="#1a1a1a", length=3, width=0.8)
     hs = [Line2D([], [], ls="", marker="s", color=col[h], ms=5, label=f"{h:g} mm core") for h in col]
     hs += [Line2D([], [], ls="", marker=mk[L], color="#4d4d4d", mfc="none", ms=5, label=lab) for L, lab in (("short", "L ≈ 235 mm"), ("long", "L ≈ 470 mm"))]
     hs += [Line2D([], [], color="#8c8c8c", lw=1.2, label="aspen line, Section 3.2")]
