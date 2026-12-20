@@ -57,7 +57,9 @@ def read_results(path: Path) -> pd.DataFrame:
 
 def read_raw(path: Path) -> pd.DataFrame:
     """Specimen_RawData_N.csv -> kolonnas time_s, load_N, ext_mm, stress_MPa, strain."""
-    df = pd.read_csv(path, sep=";", skiprows=[1], encoding="utf-8", encoding_errors="replace")
+    head = Path(path).read_text(encoding="utf-8", errors="replace").split("\n", 1)[0]
+    sep = ";" if head.count(";") >= head.count(",") else ","      # 17.02 2. fails pārsaglabāts ar ','
+    df = pd.read_csv(path, sep=sep, skiprows=[1], encoding="utf-8", encoding_errors="replace")
     ren = {"Time": "time_s", "Load": "load_N", "Flexure extension": "ext_mm",
            "Flexure stress": "stress_MPa", "Flexure strain": "strain"}
     df = df.rename(columns={k: v for k, v in ren.items() if k in df.columns})
