@@ -259,7 +259,7 @@ def build(xml_path, out):
                 p = caption(doc, el); p.paragraph_format.keep_with_next = True; continue
             if eid in (".31574",):
                 para(doc, el, align=WD_ALIGN_PARAGRAPH.CENTER); continue
-            if eid in (".31603", ".31643"):
+            if eid in (".31603", ".31643") or text.startswith("ORCID"):
                 para(doc, el, align=WD_ALIGN_PARAGRAPH.CENTER); continue
             if not text.strip() and not len(el):
                 continue

@@ -49,7 +49,7 @@ Repozitorija apzīmējumi: A5 = `2.x-5`, A7.5 = `2.x-7.5`, A10 = `2.x-10`, A10-F
 
 **Dinamiskais stingums un bīdes daļa.** Brīvi–brīvi Timošenko sija, Ritz metode: E_dyn un κG no f₁ un f₂ kopā (bez f₂ — sērijas mediānais κG). Tas pats risinājums dod φ katrai modai; η = η_b (1 − φ) + η_s φ.
 
-**Statika.** 4 punktu liece (EN 408 adaptācija), laidums 180 mm (150 mm balsai, papelei un divām A10 sijām). E_DIC no izliekuma starp slodzēm (video ekstensometrs, bez bīdes); E_S no traverses pārvietojuma (Instron, ar bīdi); R_m = FL/(bt²).
+**Statika.** 4 punktu liece (EN 408:2010+A1:2012 adaptācija) ar Instron 3000 universālo testēšanas iekārtu, laidums 180 mm (150 mm balsai, papelei un divām A10 sijām). Izlieces mērītas ar iMetrum DIC sistēmu: virtuālie LVDT punkti starp slodzēm dod izlieces līkni, izliekums κ no kvadrātiskas aproksimācijas, E_DIC = dM/dκ (tikai pie r² ≥ 0,99); starp slodzēm nav bīdes. R_m = FL/(bt²). E_S (no traverses pārvietojuma, prognozēts no dinamiskajiem datiem) publikācijā vairs netiek lietots — salīdzināšanai pietiek ar E_dyn un E_DIC (autoru lēmums 2026-12-20).
 
 **Statistika.** Grupu attiecības — ģeometrisko vidējo attiecības ar Velča TI logaritmos. Serdes biezuma tendences — pa paneļu vidējiem (3 paneļi katram biezumam), jo sijas no viena paneļa nav neatkarīgas. Korekcija daudzkārtējiem salīdzinājumiem nav lietota.
 
@@ -64,7 +64,7 @@ Repozitorija apzīmējumi: A5 = `2.x-5`, A7.5 = `2.x-7.5`, A10 = `2.x-10`, A10-F
 
 **Līme.** Šķidrā līme palielina η ~1,7 reizes, trīs plēves ~1,35–1,4 reizes. Šķidrās līmes sijām stiprība paliek A10 līmenī (42,9 pret 42,4 MPa); ar trim plēvēm stiprība krītas līdz 31,5 MPa, blīvums aug līdz 629 kg/m³. Līmes daudzums vien efektu neizskaidro (trīs plēvēs līmes vairāk, bet efekts mazāks); iespējama šķidro sveķu iesūkšanās gala koksnē (nav pētīts).
 
-**Dinamika pret statiku.** Tām pašām 16 sijām E_dyn par 5,9 % lielāks nekā E_DIC (r = 0,95); prognozētais E_S par 2,7 % virs izmērītā (r = 0,98). Bez bīdes korekcijas homogēnas sijas formula balsai dod 10–15 % par zemu moduli.
+**Dinamika pret statiku.** Tām pašām 16 sijām E_dyn par 5,9 % lielāks nekā E_DIC (r = 0,95); Bez bīdes korekcijas homogēnas sijas formula balsai dod 10–15 % par zemu moduli.
 
 **Serdes biezuma ietekme (vienas plēves apse, A5 → A10).**
 
@@ -74,7 +74,6 @@ Repozitorija apzīmējumi: A5 = `2.x-5`, A7.5 = `2.x-7.5`, A10 = `2.x-10`, A10-F
 | Masa uz laukumu, kg/m² | 6,40 | 7,12 | 8,31 | 0,38 [0,33; 0,44] |
 | E_dyn, GPa | 12,0 | 9,6 | 9,7 | −0,45 [−0,73; −0,18] |
 | E_DIC, GPa | 11,5 | 9,0 | 9,0 | −0,46 [−0,75; −0,18] |
-| E_S / E_DIC | 1,02 | 0,98 | 0,90 | −0,024 [−0,037; −0,011] |
 | R_m, MPa | 68,7 | 47,4 | 42,7 | −5,4 [−7,7; −3,0] |
 | Īsās sijas (L ≈ 235 mm): φ B1, % | 5,4 | 6,5 | 8,6 | 0,66 [0,37; 0,95] |
 | η B1, % | 0,94 | 1,05 | 1,06 | 0,023 [0,005; 0,041] |
@@ -130,8 +129,8 @@ Atkārtošana: `python scripts/16_damping.py`, tad `17_paper_stats.py`, `18_lite
 ## 8. Atvērtie jautājumi pirms iesniegšanas
 
 1. Līmplēves masa (~125 g/m²) citēta no Riga Wood Plywood Handbook; tās Table 2.1 dod fenola plēves 120–220 g/m² kā virsmas pārklājumus — jāpārliecinās, ka avots der līmpapīram. Ražotāja (surfactor) datu lapu necitē un neizmanto.
-2. Interešu konflikta un datu pieejamības paziņojumi ir uzmetumā (nav konflikta; dati pēc pieprasījuma), korespondējošais autors pēc noklusējuma M. Irbe — jāapstiprina; jāpievieno ORCID un, ja vajag, pateicības.
-4. Standartu versijas: ASTM E1876 [14] un EN 408 [16] vēl bez gada.
+2. Interešu konflikta un datu pieejamības paziņojumi ir uzmetumā (nav konflikta; dati pēc pieprasījuma), korespondējošais autors pēc noklusējuma M. Irbe — jāapstiprina; ORCID pievienoti (M. Irbe 0000-0002-8841-5758, A. Pupurs 0000-0003-0005-5039); ja vajag, pateicības. Jāpārbauda DIC sistēmas nosaukuma rakstība (iMetrum).
+4. Standarti citēti pēc pēdējām aktuālajām versijām: ASTM E1876-22 [14], EN 408:2010+A1:2012 [16] (mapē `References/` ir E1876-01 un EN 408:2010).
 5. [23] citēts par gaisa slāpēšanu kā sekundārs avots; oriģināls — Maheri, Adams, Hugon (2008), J Mater Sci 43: 6604–6618 (doi 10.1007/s10853-008-2694-y), citēt tikai pēc izlasīšanas.
 6. Atsauču stils (SAGE Vancouver) jāsalīdzina ar aktuālajām JSSM autoru instrukcijām.
 7. Figure 1 shēmā varētu atzīmēt finiera orientāciju (0°/90°) un kārtu biezumus.
@@ -164,3 +163,17 @@ Analīzes ieteikumi (`report/manuscript/Manuskripta_analize_LV_web.docx`) ievies
 - **Paziņojumi:** Declaration of conflicting interests, Data availability, korespondējošais autors (uzmetums, jāapstiprina).
 - **Attēli:** Figure 2 — papele zaļa (#009e73), modu leģenda melna; Figure 3 — vidējās nobīdes līnija (+5,9 %); asis tumšas.
 - Nav ieviests: E_S/E_DIC = 1,02 pie A5 netiek izcelts (autoru lēmums, sk. 10. sadaļu).
+
+## 12. Pārskatīšana pēc komentāriem Word failā (2026-12-20)
+
+Avots: `report/manuscript/Irbe_Pupurs_hybrid_aspen_damping_web_komentari.docx` (27 komentāri).
+
+- Ieviests: valodas labojumi (anotācija, mērķi, 4.1 virsraksts, 4.4), „adhesive variants”, „fast-growing”; LDV rindkopa sadalīta divās; E_DIC = (dM/dκ)/I, I = bt³/12; R_m nosaukts par šķietamo (apparent) stiprību; κG — sijas efektīvais bīdes stingums; Tabulā 3 īsajām sijām L/t 11–15 (FF 11,5, X 12,2, A10 14,1–14,8); η slīpums procentpunktos; Tabulā 5 jauna rinda φ B2 (17,0 / 20,5 / 25,0 %, 1,60 [0,52; 2,67]); 3.6 atkārtotā rindkopa saīsināta līdz vienam teikumam; secinājums par 5,9 % nobīdi; SAGE finansējuma formulējums.
+- Sekundārās atsauces: attiecība 2–3,5 ir no Ono (1980, Mokuzai Gakkaishi 26:139–145), ko citē Fukui u. c. [10]; tekstā „as reported in [10]”. Gaisa slāpēšana — Maheri u. c. (2008), „as reported in [23]”. Oriģināli nav lasīti.
+- Paraugi: īsās sijas (~235 mm) ir garo siju (~470 mm) puses (piem., 2.2-E-10 → 2.2-E-10-1/-2). A5: paneļi no 2.2 un 2.4, garās sijas no 2.3 un 2.4, īsās no visiem trim.
+- Iekraušanas ātrums (Bluehill metodes faili, „Rate 1”): 22.01 un 16.02 — 4 mm/min, 17.02 — 4, 18.02 — 2,6, 25.02 — 5,45 mm/min; tekstā „2.6–5.5 mm/min”.
+- Atvērti (autoriem): vējgāzes formulējums, Latvijas Finieris loma, Instron modelis un devējs, sabrukuma veidi, atvērtie dati.
+
+**Autoru atbildes (2026-12-20):** kopšanas cirte pēc vējgāzes; ar Latvijas Finieri nav līguma (pētījums projekta ietvaros, līmpapīra nosaukums netiek atklāts); Instron 3000 elektromehāniskā iekārta, slodze līdz 3 kN; sabrukuma veidi netiek apskatīti; dati tiks deponēti DataverseLV divās datu kopās (statika un dinamika), DOI vēl nav.
+
+**Datu eksports:** `python scripts/22_export_reports.py` → `report/export_reports/static_bending_results.csv` (57 sijas: R_m, E_DIC, r², izmēri, laidums) un `dynamic_LDV_results.csv` (47 paraugi: frekvences, η, E_dyn, κG, φ). Tikai publikācijas sērijas; bez E_S, UK-L, linšķiedru un P-5/P-7.5. README vēl netiek veidots.
